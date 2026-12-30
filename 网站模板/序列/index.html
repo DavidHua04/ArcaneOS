@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1">
+<title>序列</title>
+<style>
+  @view-transition { navigation: auto; }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { position: fixed; inset: 0; overflow: hidden; background: #dfe5e4; }
+  body { font: 1.15rem/1.75 "Palatino Linotype", Palatino, KaiTi, STKaiti, "Kaiti SC", serif; color: #1b2438; touch-action: none; user-select: none; }
+  button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-align: left; }
+  button:focus-visible { outline: 2px solid currentColor; outline-offset: 5px; }
+  h1, h2 { font-weight: 400; line-height: 1.2; }
+  #desk, #deep, #gl, #kin { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #desk canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #intro { position: absolute; left: clamp(1.25rem, 5vw, 5rem); top: 50%; transform: translateY(-58%); }
+  #intro h1 { font-size: clamp(4.5rem, 8.6vw, 9rem); line-height: 1; letter-spacing: .04em; margin-left: -.06em; filter: url(#ink); }
+  #intro p { font-size: 1.12rem; line-height: 1.7; margin-top: 1.1rem; }
+  #sheet { position: absolute; inset: 0; will-change: transform; visibility: hidden; }
+  #sheet canvas { position: absolute; }
+  #gl { cursor: grab; }
+  #gl.held { cursor: grabbing; }
+  #gl.over { cursor: pointer; }
+  #kin { pointer-events: none; overflow: hidden; opacity: 0; transition: opacity .25s; }
+  #kin.on { opacity: 1; }
+  #kin path { fill: none; stroke: #e9b44c; stroke-width: 1.7; stroke-linecap: round; stroke-dasharray: 1; animation: grow .7s cubic-bezier(.3, 0, .2, 1) both; }
+  #kin text { text-anchor: middle; fill: #f6dc9a; stroke: #142c52; stroke-width: 6px; stroke-linejoin: round; paint-order: stroke; animation: show .35s .4s both; }
+  #kin.on text.far { pointer-events: auto; cursor: pointer; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .25em; }
+  @keyframes grow { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+  @keyframes show { from { opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { #kin path, #kin text { animation: none; } }
+  #list { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.text { position: absolute; color: #1b2438; overflow: auto; scrollbar-width: none; touch-action: pan-y; padding-bottom: 2.5rem; mask-image: linear-gradient(#000 calc(100% - 2.5rem), transparent); }
+  .text h1 { font-size: clamp(3rem, 6.4vw, 6rem); margin: .1em 0 0 -.03em; filter: url(#ink); }
+  .text .en { font-style: italic; font-size: 1.3rem; margin-top: .3rem; }
+  .text h2 { font-size: 1.65rem; margin: 1.5rem 0 .3rem; filter: url(#ink); }
+  .text p + p { margin-top: .35rem; }
+  .text :is(ol, ul) { padding-left: 1.4em; margin-top: .5rem; font-size: 1.05rem; line-height: 1.6; }
+  .text .out { margin-top: 2rem; }  #map { position: absolute; left: clamp(1.25rem, 5vw, 5rem); bottom: 1.5rem; display: flex; gap: 1.4rem; padding: .35rem .8rem; margin-left: -.8rem; transition: background .4s, color .4s, box-shadow .4s; }
+  #map.near { background: #e3e8e8; box-shadow: 0 1px 0 #fbfcfa, 0 3px 10px rgb(3 12 30 / .28); }
+  #map.near.dark { background: #14305a; color: #e4ecef; box-shadow: 0 1px 0 #3a5a86, 0 3px 10px rgb(3 12 30 / .5); }
+  #map button { font-size: 1.1rem; line-height: 1.5; }
+  #map button, #th { white-space: nowrap; }
+  #th { font-size: 1.1rem; line-height: 1.5; display: flex; align-items: center; gap: .5rem; }
+  #deg { min-width: 1.9em; }
+  #lim { appearance: none; width: 8.5rem; height: 1.5rem; margin-left: .3rem; background: repeating-linear-gradient(90deg, currentColor 0 1px, transparent 1px calc((100% - 1px) / 20)) center / 100% .5rem no-repeat, linear-gradient(currentColor, currentColor) center / 100% 1px no-repeat; cursor: pointer; touch-action: none; }
+  #lim::-webkit-slider-thumb { appearance: none; width: .55rem; height: 1.3rem; background: #e2a93a; border: 1px solid #1b2438; }
+  #lim::-moz-range-thumb { width: .55rem; height: 1.3rem; border-radius: 0; background: #e2a93a; border: 1px solid #1b2438; }
+  #lim:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+  #map button:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .25em; }
+  #map:not(.near) #whole, .browsing #back, .inside #whole, .inside #th { display: none; }
+  @media (orientation: portrait) {
+    #intro { top: 2.2rem; transform: none; }
+    #intro p { margin-top: .8rem; font-size: 1.05rem; }
+    #sheet { font-size: 1.05rem; line-height: 1.6; }
+    .text h1 { font-size: 3rem; }
+    .text h2 { font-size: 1.35rem; margin-top: .8rem; }
+    #map { bottom: .9rem; gap: .9rem; }
+    #lim { width: 5.4rem; }
+  }
+  .text a { text-decoration-thickness: 1px; text-underline-offset: .25em; color: inherit; }
+  .text a:focus-visible, .hole:focus-visible, #site a:focus-visible { outline: 2px solid currentColor; outline-offset: 5px; }
+  .hole { position: absolute; border-radius: 50%; }
+  #site { position: absolute; left: clamp(1.25rem, 5vw, 5rem); top: 1.4rem; display: flex; gap: 1.4rem; font-size: 1.1rem; line-height: 1.5; transition: color .4s; }
+  #site a { color: inherit; text-decoration: none; }
+  #site a:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .25em; }
+  #map.near + #site { padding: .35rem .8rem; margin-left: -.8rem; background: #e4e8e6; }
+  #map.near.dark + #site { background: #0c1f3d; }
+  #map.dark + #site { color: #e4ecef; }
+  .inside #site { display: none; }
+  @media (orientation: portrait) { #site { top: .7rem; } #intro { top: 3.2rem; } }
+  .plain { position: static; overflow: auto; padding: 2rem; touch-action: auto; }
+  .plain > :not(#list, #site) { display: none; }
+  .plain :is(#list, #site) { all: revert; }
+</style>
+</head>
+<body class="browsing">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="ink"><feTurbulence type="fractalNoise" baseFrequency=".06" numOctaves="3" seed="4"/><feDisplacementMap in="SourceGraphic" scale="3.2"/></filter></svg>
+<section id="desk"><div id="intro"><h1>序列</h1><p>最中间是一切能力的集合，全知全能。<br>每个洞口是一条路的起点，从这里往里走。</p><p id="how">拖着转动它，往下滚或者点一下就靠近。</p><p>刻度是夹角，越小越像，90° 是不相干。<br>瓣中间是瓣内的平均，压着缝的是相邻两瓣。</p></div></section>
+<canvas id="deep" aria-hidden="true"></canvas>
+<section id="sheet"></section>
+<canvas id="gl" aria-hidden="true"></canvas>
+<svg id="kin" aria-hidden="true"></svg>
+<nav id="list" aria-label="所有起点"></nav>
+<nav id="map"><button id="whole">看整颗球</button><label id="th">点亮 <output id="deg"></output> 以内<input id="lim" type="range" min="70" max="90" step="1"></label><button id="back">回到球面</button></nav>
+<nav id="site"><a href="../../index.html">所有设定集</a><a href="设定.html">设定与目录</a></nav>
+<script id="data" type="application/json">/*DATA*/</script>
+<script src="../brush.js"></script>
+<script src="../well.js"></script>
+<script src="motifs.js"></script>
+<script src="gores.js"></script>
+</body>
+</html>

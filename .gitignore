@@ -1,2 +1,4 @@
 .epub
 prompt.txt
+.venv/
+__pycache__/

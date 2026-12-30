@@ -1,153 +1,63 @@
 # ArcaneOS
 
-**ArcaneOS** is a magical computing system that allows its user (the user) to create, upgrade, and execute powerful spells based on computational principles. It combines the logical power of an Operating System with the mystical energy of arcane magic, enabling complex spellcasting, resource management, and environment manipulation.
+各个时期写的设定集。主页：<https://davidhua04.github.io/ArcaneOS/>
 
-## Features
+| 位置 | 内容 |
+|---|---|
+| [序列](序列/) | 从球面走向全知全能的路。先看[设定](序列/设定.md)，或者看[网站](https://davidhua04.github.io/ArcaneOS/网站/序列/) |
+| [收容物](收容物/) | 收容物档案 |
+| [替身](替身/) | 七个替身 |
+| [咒术](咒术.md) | 术式与领域展开 |
+| [明日方舟干员](明日方舟干员.md) | 自创干员 |
+| [概念法师](概念法师.md) | 以概念造句施法 |
 
-- **Function-based Spellcasting**: Cast spells as functions, enabling flexible and complex spell constructs.
-- **Object-Oriented Magic**: View spells as objects with properties and methods, creating reusable and extendable magic constructs.
-- **Resource Management**: Track mana, energy flows, and materials needed for spellcasting.
-- **Distributed Spellcasting**: Utilize multiple nodes and systems to cast spells simultaneously across different regions.
-- **Environment Monitoring**: Automatically track and respond to changes in the surrounding environment (e.g., temperature, weather) to trigger appropriate spells.
-- **Magic Upgrades**: Choose from various upgrade paths to enhance ArcaneOS, including improving spellcasting efficiency, unlocking new abilities, or enhancing system performance.
+## 写序列
 
-## Structure
-
-The repository contains the following sections:
-
-- **Spells**: Scripts and configurations for creating and managing various spells.
-- **Resources**: Data and configurations related to the flow of mana, energy, and materials.
-- **System**: Core components of ArcaneOS, including kernel files, drivers, and backup systems.
-- **Projects**: Large-scale, experimental spell systems and magical constructs the user is working on.
-- **Settings**: User preferences and system configurations, ensuring the smooth operation of the ArcaneOS.
+只改 `序列/` 里的 Markdown，然后重新生成网站（需要 Node.js）：
 
 ```
-M:\
-│
-├── Users\
-│   └── Ling\
-│       ├── Spells\
-│       │   ├── BasicSpells\
-│       │   ├── FunctionSpells\
-│       │   ├── OOPSpells\
-│       │   ├── DistributedSpells\
-│       │   ├── CachedSpells\
-│       │   └── Experimental\
-│       │        └── Sandbox\
-│       │             └── [Temporary dangerous spells]
-│       │
-│       ├── Resources\
-│       │   ├── ManaBank\
-│       │   ├── EnergyFlows\
-│       │   └── SpellMaterials\
-│       │
-│       ├── Logs\
-│       │   ├── ErrorLogs\
-│       │   ├── SpellPerformance\
-│       │   └── SystemEvents\
-│       │
-│       ├── Projects\
-│       │   ├── GrandShield.v2\
-│       │   ├── TempControlSystem\
-│       │   └── AntiGravitySpell\
-│       │
-│       ├── System\
-│       │   ├── Kernels\
-│       │   │   ├── MagicOS_v1.0.kernel\
-│       │   │   ├── ParallelExecution_v2.3.kernel\
-│       │   │   └── TimeDilation_v5.1.kernel\
-│       │   ├── Drivers\
-│       │   │   ├── ManaFlowDriver.sys\
-│       │   │   └── MultiThreadSpellDriver.sys\
-│       │   ├── Backups\
-│       │   └── Updates\
-│       │        ├── Patch_1.7\
-│       │        └── MajorUpdate_2.0\
-│       │
-│       ├── Network\
-│       │   ├── LinkedNodes\
-│       │   │   ├── [Node_1]\
-│       │   │   ├── [Node_2]\
-│       │   │   └── [Node_3]\
-│       │   └── DistributedSpells\
-│       │
-│       └── Settings\
-│           ├── UserProfile\
-│           ├── SpellPreferences\
-│           └── ResourceLimits\
-│
-└── Global\
-    ├── SharedSpells\
-    ├── UniversalSettings\
-    ├── PlanetaryGrids\
-    ├── EnvironmentalMonitors\
-    └── SystemWideEvents\
+node build.mjs
 ```
 
-## Getting Started
+- 不要直接改 `网站/`，每次生成都会整个覆盖。样式、版画和球面在 `网站模板/`。
+- 仓库根目录的 `index.html` 是导航主页，直接改。别的设定集以后有了自己的网站，把里面的链接换过去就行。
+- 增删了起点，或者改了序列9的名称，要先重算夹角（见下面），否则生成时会报错提醒。
 
-### Prerequisites
+新的路在 `序列/路径/` 新建一个文件。没写的序列直接留空，网页会显示为“数据删除”：
 
-ArcaneOS requires the following dependencies:
-- Python 3.x or higher
-- Libraries for energy flow simulation and spell calculation (e.g., `numpy`, `pandas`)
-- A stable connection to the magic grid for external spellcasting and system updates.
-
-### Installation
-
-1. Clone this repository to your local machine:
-   ```bash
-   git clone https://github.com/DavidHua04/ArcaneOS.git
-   ```
-
-2. Navigate to the directory:
-   ```bash
-   cd ArcaneOS
-   ```
-
-3. Install dependencies (if any) or simply start using the existing configurations and scripts for spellcasting.
-
-## Usage
-
-### Running a Spell:
-
-1. Navigate to the desired spell directory (e.g., `M:/Users/Ling/Spells/FunctionSpells`).
-2. Open the spell script you want to execute.
-3. Modify any parameters (e.g., target temperature for a cooling spell).
-4. Execute the script using ArcaneOS's system kernel.
-
-Example: Running a cooling spell to reduce environmental temperature by 10°C.
-
-```python
-from cooling_spell import cast
-cast(target_temperature=10)
-```
-
-### Upgrading ArcaneOS:
-
-To update ArcaneOS to the latest version, simply run the upgrade script in the `M:/Users/Ling/System/Updates` directory.
-
-```bash
-python upgrade.py
-```
-
-This will allow you to choose from several upgrade options (e.g., adding new spellcasting features, improving system stability).
-
-## Contributing
-
-Feel free to contribute to the development of ArcaneOS by submitting issues, feature requests, or pull requests. This system is constantly evolving, and your ideas could shape the future of magic-based computing!
-
-### How to contribute:
-
-1. Fork the repository.
-2. Create a new branch (`git checkout -b feature/your-feature-name`).
-3. Make your changes.
-4. Commit your changes (`git commit -am 'Add new spellcasting feature'`).
-5. Push to your branch (`git push origin feature/your-feature-name`).
-6. Create a pull request to the main repository.
-
-## License
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
+```markdown
 ---
+名称: 熔炉
+概念: 火焰
+题词: 可以不写
+---
+
+简介，可以不写。
+
+## 序列9 名称 (English Name)
+
+> 形态描述，可以不写。
+
+### 能力名〔代价，可以不写〕
+
+能力说明。
+
+应用实例：
+
+1. 例子
+```
+
+- **概念**：写在这条路的页面上，多个用顿号隔开。
+- **分叉**：两个文件从序列9开始，名称和能力完全相同的部分算同一段路，从第一个不同的序列开始分开。要写分叉，把共用的那几级原样复制过去就行。同一个序列9出发的路共用球面上的一个洞口。
+
+## 路与路的夹角
+
+`研究/` 用句向量模型算每两个起点有多像，把相像的分进同一瓣，结果写在 `研究/similarity.json`。90° 是不相干，越小越像。球面上的瓣、金线和页面底部“附近的路”都用它。
+
+```
+.venv/Scripts/python 研究/similarity.py             # 旧的洞留在原来的瓣，新的放进最像的一瓣
+.venv/Scripts/python 研究/similarity.py --regroup   # 全部重新分
+.venv/Scripts/python 研究/compare_models.py         # 比较几种算法
+```
+
+`.venv/` 不进仓库。没有的话先建：`py -m venv .venv`，再 `.venv/Scripts/python -m pip install torch scikit-learn sentence-transformers`。

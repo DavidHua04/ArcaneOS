@@ -1,11 +1,130 @@
 <!DOCTYPE html>
-<html lang="zh">
+<html lang="zh-CN">
 <head>
-  <meta charset="UTF-8">
-  <meta http-equiv="refresh" content="0; URL='诡秘世界观/序列路径/谱系网站/index.html'" />
-  <title>正在跳转……</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ArcaneOS</title>
+<meta name="description" content="各个时期写的设定集。">
+<style>
+  @view-transition { navigation: auto; }
+  * { box-sizing: border-box; margin: 0; }
+  body { min-height: 100svh; background: #e4e8e6; color: #1b2438; font: 1.15rem/1.6 "Palatino Linotype", Palatino, KaiTi, STKaiti, "Kaiti SC", serif; overflow-x: hidden; }
+  #paper { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; }
+  h1 { font-size: clamp(3rem, 6.2vw, 6.4rem); font-weight: 400; line-height: 1.1; margin-left: -.04em; filter: url(#ink); }
+  header { position: absolute; left: clamp(1.25rem, 5vw, 5rem); top: clamp(1.5rem, 7vh, 5rem); }
+  header p { margin-top: .6rem; }
+  #note { position: absolute; left: clamp(1.25rem, 5vw, 5rem); bottom: 1.8rem; width: 15em; font-size: 1.05rem; }
+  /* 每个洞口的圆心和半径都以画面高度为准，--s 是一个单位 */
+  main { position: relative; height: 100svh; min-height: 34rem; --s: min(1vw, 1.9svh); }
+  a { position: absolute; left: calc(50% + var(--x) * var(--s)); top: calc(50% + var(--y) * var(--s)); width: calc(var(--r) * 2 * var(--s)); translate: -50% -50%; color: inherit; text-align: center; text-decoration: none; }
+  .hole { display: block; position: relative; aspect-ratio: 1; }
+  .hole canvas { position: absolute; }
+  .in { inset: 0; width: 100%; height: 100%; border-radius: 50%; clip-path: circle(49.8%); }
+  .out { left: -50%; top: -50%; width: 200%; height: 200%; pointer-events: none; }
+  b { display: block; font-weight: 400; font-size: 1.5rem; line-height: 1.3; margin-top: .55rem; white-space: nowrap; }
+  .main b { font-size: 2.2rem; }
+  small { display: block; font-size: 1.05rem; line-height: 1.4; width: max-content; max-width: 13em; position: relative; left: 50%; translate: -50%; }
+  a:hover b { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; }
+  a:focus-visible { outline: 2px solid currentColor; outline-offset: 10px; }
+  @media (orientation: portrait), (max-width: 52rem) {
+    header, #note { position: static; padding: 1.8rem 1.25rem 0; width: auto; }
+    #note { padding-bottom: 2rem; }
+    main { height: auto; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 3.4rem 1rem; padding: 3.6rem 1.25rem 2rem; justify-items: center; align-items: start; }
+    a { position: relative; left: auto; top: auto; translate: none; width: min(27vw, 11rem); }
+    .main { grid-column: 1 / -1; width: min(50vw, 20rem); margin-bottom: .6rem; }
+    main a:last-child { grid-column: 1 / -1; }
+    a:not(.main) b { font-size: 1.35rem; }
+    small { max-width: 9.5em; }
+  }
+</style>
 </head>
 <body>
-  <p>正在跳转到谱系网站，如果没有自动跳转，<a href="诡秘世界观/序列路径/谱系网站/index.html">请点击这里</a>。</p>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="ink"><feTurbulence type="fractalNoise" baseFrequency=".06" numOctaves="3" seed="4"/><feDisplacementMap in="SourceGraphic" scale="3.2"/></filter></svg>
+<canvas id="paper" aria-hidden="true"></canvas>
+<header><h1>ArcaneOS</h1><p>各个时期写的设定集。</p></header>
+<main>
+  <a class="main" data-art="sphere" style="--x:8;--y:-1;--r:12.5" href="网站/序列/index.html"><b>序列</b><small>从球面走向全知全能的路</small></a>
+  <a data-art="snake" style="--x:-17;--y:-3;--r:6.2" href="https://github.com/DavidHua04/ArcaneOS/blob/main/咒术.md"><b>咒术</b><small>术式与领域展开</small></a>
+  <a data-art="grill" style="--x:32;--y:-12;--r:6" href="https://github.com/DavidHua04/ArcaneOS/tree/main/收容物"><b>收容物</b><small>收容物档案</small></a>
+  <a data-art="stand" style="--x:41;--y:8;--r:5.4" href="https://github.com/DavidHua04/ArcaneOS/tree/main/替身"><b>替身</b><small>七个替身</small></a>
+  <a data-art="board" style="--x:28;--y:15;--r:5" href="https://github.com/DavidHua04/ArcaneOS/blob/main/明日方舟干员.md"><b>明日方舟干员</b><small>自创干员</small></a>
+  <a data-art="words" style="--x:-9;--y:15;--r:4.4" href="https://github.com/DavidHua04/ArcaneOS/blob/main/概念法师.md"><b>概念法师</b><small>以概念造句施法</small></a>
+</main>
+<p id="note">序列有自己的网站，其余几本点进去是 GitHub 上的原文。</p>
+<script src="网站/brush.js"></script>
+<script src="网站/well.js"></script>
+<script>
+// 洞里的画：原点在圆心，半径是 1
+const LIGHT = '#e6eef0', smoothLine = (n, f) => Array.from({ length: n + 1 }, (_, i) => f(i / n));
+const art = {
+  sphere(c) { c.save(); c.scale(1 / 200, 1 / 200); well(c, { seed: 40, depth: 9, gold: true }, 0, 0, 200, 1, -26, 18); c.restore(); },
+  snake(c, line) { // 操蛇：长条形的东西刻上眼睛
+    const body = t => { const a = t * 11.2 + .4, r = .84 - t * .66; return [Math.cos(a) * r, Math.sin(a) * r * .94]; }, wide = t => .075 * Math.sin(Math.PI * Math.min(1, t * .8 + .12)) + .012;
+    const side = (t, s) => { const [x, y] = body(t), [u, v] = body(t + .002), l = Math.hypot(u - x, v - y); return [x - (v - y) / l * wide(t) * s, y + (u - x) / l * wide(t) * s]; };
+    for (const s of [-1, 1]) for (let k = 0; k < 24; k++) line(smoothLine(8, t => side((k + t) / 24.2, s)), 2.2);
+    for (let t = .01; t < .98; t += .012) line([side(t, -1), side(t + .004, -.15)], 1);
+    c.fillStyle = LIGHT; for (let t = .07; t < .99; t += .083) { const [x, y] = body(t); c.beginPath(); c.arc(x, y, .036, 0, TAU); c.fill(); c.fillStyle = PAPER[7]; c.beginPath(); c.arc(x, y, .015, 0, TAU); c.fill(); c.fillStyle = LIGHT; }
+  },
+  grill(c, line) { // 神圣烧烤架
+    const L = (a, b, d, e, w) => line([[a, b], [(a + d) / 2, (b + e) / 2], [d, e]], w);
+    for (let k = -6; k <= 6; k++) L(k * .085, -.02, k * .1, .1, 1.3);
+    L(-.62, -.02, .62, -.02, 3); L(-.66, .1, .66, .1, 3); L(-.6, .1, -.48, .36, 3); L(.6, .1, .48, .36, 3); L(-.48, .36, .48, .36, 3);
+    for (let k = 0; k < 26; k++) L(-.56 + k * .044, .13, -.47 + k * .037, .34, 1);
+    for (const s of [-1, 1]) L(s * .42, .36, s * .56, .8, 3); L(-.5, .62, .5, .62, 1.6);
+    for (const x of [-.36, 0, .36]) { L(x - .13, -.07, x + .13, -.07, 1.5); c.fillStyle = LIGHT; for (const q of [-.07, 0, .07]) c.fillRect(x + q - .026, -.115, .052, .075); line(smoothLine(12, t => [x + Math.sin(t * 7 + x * 4) * .045, -.2 - t * .42]), 1.8); }
+    for (let k = 0; k < 40; k++) { const a = -Math.PI / 2 + (k - 19.5) * .062; L(Math.cos(a) * .8, Math.sin(a) * .8, Math.cos(a) * (k % 2 ? .87 : .94), Math.sin(a) * (k % 2 ? .87 : .94), 1.2); }
+  },
+  stand(c, line) { // 小的是人，身后大的是替身
+    const figure = (x, y, h, solid) => {
+      const p = (u, v) => [x + u * h, y - v * h], shape = [[-.09, 0], [-.11, .3], [-.13, .48], [-.2, .5], [-.24, .74], [-.07, .82], [.07, .82], [.24, .74], [.2, .5], [.13, .48], [.11, .3], [.09, 0], [.02, 0], [0, .4], [-.02, 0]].map(q => p(...q));
+      c.beginPath(); shape.forEach(q => c.lineTo(...q)); c.closePath(); if (solid) c.fill(); c.save(); c.clip(); if (!solid) for (let k = -30; k < 60; k++) line([p(-.4, k * .022), p(0, k * .022 + .1), p(.4, k * .022 + .2)], 1.2); c.restore();
+      for (let i = 0; i < shape.length; i++) { const a = shape[i], b = shape[(i + 1) % shape.length]; line([a, [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], b], solid ? 1 : 2.2); }
+      c.beginPath(); c.arc(...p(0, .92), h * .075, 0, TAU); if (solid) c.fill(); else { c.lineWidth = .014; c.stroke(); }
+    };
+    c.fillStyle = c.strokeStyle = LIGHT; figure(.14, .72, 1.5, false);
+    c.save(); c.fillStyle = PAPER[7]; c.beginPath(); c.ellipse(-.3, .42, .17, .36, 0, 0, TAU); c.fill(); c.restore(); figure(-.3, .74, .68, true);
+    for (let k = 0; k < 9; k++) line([[-.7 + k * .03, .76 + k * .02], [0, .77 + k * .02], [.7 - k * .03, .76 + k * .02]], 1.1);
+  },
+  board(c, line) { // 可部署的格子
+    const p = (u, v, z = 0) => [(u - v) * .2, (u + v) * .115 - z - .02], quad = (...q) => q.forEach((a, i) => { const b = q[(i + 1) % q.length]; line([a, [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], b], 1.7); });
+    for (let u = -2; u < 3; u++) for (let v = -2; v < 3; v++) { const high = (u * 3 + v * 5 + 40) % 4 === 0 ? .11 : 0, g = .06, q = [p(u - .5 + g, v - .5 + g, high), p(u + .5 - g, v - .5 + g, high), p(u + .5 - g, v + .5 - g, high), p(u - .5 + g, v + .5 - g, high)]; c.fillStyle = PAPER[7]; c.beginPath(); q.forEach(a => c.lineTo(...a)); c.fill(); quad(...q);
+      if (high) for (let t = 0; t <= 1; t += .12) for (const [a, b] of [[q[1], q[2]], [q[2], q[3]]]) { const x = a[0] + (b[0] - a[0]) * t, y = a[1] + (b[1] - a[1]) * t; line([[x, y], [x, y + .05], [x, y + .1]], 1); }
+      if (Math.abs(u) + Math.abs(v) === 1) for (let t = .1; t < 1; t += .13) line([0, .5, 1].map(k => [q[0][0] + (q[1][0] - q[0][0]) * t + (q[3][0] - q[0][0]) * k, q[0][1] + (q[1][1] - q[0][1]) * t + (q[3][1] - q[0][1]) * k]), 1); }
+    c.fillStyle = LIGHT; c.beginPath(); c.moveTo(-.075, 0); c.quadraticCurveTo(-.03, -.2, -.05, -.34); c.lineTo(.05, -.34); c.quadraticCurveTo(.03, -.2, .075, 0); c.fill(); c.beginPath(); c.arc(0, -.42, .075, 0, TAU); c.fill();
+  },
+  words(c, line) { // 概念在正中，限定条件一层层加上去
+    c.fillStyle = LIGHT; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = `.34px ${KAI}`; c.fillText('流动', 0, .01); c.font = `.52px ${KAI}`; c.fillText('〈', -.5, 0); c.fillText('〉', .5, 0);
+    for (const [y, w] of [[-.3, .55], [-.44, .62], [-.58, .5], [.32, .55], [.46, .64], [.6, .46]]) for (let x = -w; x < w - .03;) { const l = Math.min(w - x, .05 + rnd() * .16); line([[x, y + jit(.006)], [x + l / 2, y + jit(.01)], [x + l, y + jit(.006)]], 3); x += l + .04; }
+  },
+};
+
+function drawPaper() {
+  const cv = document.getElementById('paper'), W = innerWidth, H = innerHeight, k = Math.min(devicePixelRatio || 1, 1.5), c = cv.getContext('2d');
+  cv.width = W * k; cv.height = H * k; c.scale(k, k); seed = 40;
+  c.fillStyle = '#e4e8e6'; c.fillRect(0, 0, W, H);
+  const [x, y] = [W * .55, H * .48], far = Math.hypot(W, H), g = c.createRadialGradient(x, y, far * .1, x, y, far * .75); g.addColorStop(0, 'rgb(255 255 255 / .5)'); g.addColorStop(1, 'rgb(44 78 116 / .42)'); c.fillStyle = g; c.fillRect(0, 0, W, H); paperGrain(c); c.fillRect(0, 0, W, H);
+  c.fillStyle = INK; for (let r = 60, i = 0; r < far; r += 9 + i * .1, i++) for (let a = rnd(); a < TAU + 1;) { const l = .04 + rnd() * .22; c.globalAlpha = .05 + Math.min(.1, i * .0015); stroke(c, [0, .5, 1].map(t => [x + Math.cos(a + l * t) * r, y + Math.sin(a + l * t) * r]), .9); a += l + .02 + rnd() * .1; }
+}
+
+function drawHole(link, i) {
+  const box = link.querySelector('.hole') ?? link.insertAdjacentElement('afterbegin', el('span', 'hole', '<canvas class="in" aria-hidden="true"></canvas><canvas class="out" aria-hidden="true"></canvas>'));
+  const r = box.clientWidth / 2, k = Math.min(devicePixelRatio || 1, 2), [inner, outer] = box.children;
+  inner.width = inner.height = r * 2 * k; outer.width = outer.height = r * 4 * k;
+  const c = inner.getContext('2d'); c.scale(r * k, r * k); c.translate(1, 1); c.lineCap = 'round'; seed = 700 + i * 37;
+  if (link.dataset.art !== 'sphere') {
+    const g = c.createRadialGradient(0, 0, 0, 0, 0, 1); g.addColorStop(0, PAPER[4]); g.addColorStop(1, PAPER[6]); c.fillStyle = g; c.fillRect(-1, -1, 2, 2); c.save(); c.scale(1 / r, 1 / r); paperGrain(c); c.fillRect(-r, -r, r * 2, r * 2); c.restore();
+  }
+  c.fillStyle = c.strokeStyle = LIGHT; const pen = Math.max(.75, r / 95);
+  art[link.dataset.art](c, (pts, w) => { c.save(); c.scale(1 / r, 1 / r); c.fillStyle = LIGHT; stroke(c, pts.map(p => [p[0] * r, p[1] * r]), w * pen); c.restore(); });
+  const o = outer.getContext('2d'); o.scale(k, k); o.translate(r * 2, r * 2); o.lineCap = 'round'; o.fillStyle = INK; o.strokeStyle = PENCIL;
+  o.globalAlpha = .4; for (const f of [1.09, 1.34]) { o.lineWidth = .8; o.beginPath(); o.arc(jit(2), jit(2), r * f, 2.2, .94 + TAU); o.stroke(); }
+  const main = link.classList.contains('main'), n = main ? 120 : 60; o.globalAlpha = .85;
+  for (let j = 0; j < n; j++) { const a = j / n * TAU; if (Math.sin(a) > .72) continue; const l = main ? j % 5 ? .1 : .32 : j % 5 ? .05 : .13; seg(o, Math.cos(a) * r * 1.12, Math.sin(a) * r * 1.12, Math.cos(a) * r * (1.12 + l), Math.sin(a) * r * (1.12 + l), 1.5, .3); }
+  o.globalAlpha = .9; rimHatch(o, r); o.globalAlpha = 1; punch(o, [0, 0, r]);
+}
+const draw = () => { drawPaper(); document.querySelectorAll('main a').forEach(drawHole); };
+draw();
+let timer, width = innerWidth; addEventListener('resize', () => { clearTimeout(timer); timer = setTimeout(() => { if (innerWidth !== width || innerWidth > innerHeight) { width = innerWidth; draw(); } }, 200); });
+</script>
 </body>
 </html>
