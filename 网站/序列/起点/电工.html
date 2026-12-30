@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1">
+<title>电工，序列</title>
+<style>
+  @view-transition { navigation: auto; }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { position: fixed; inset: 0; overflow: hidden; background: #071a33; }
+  body { font: 1.15rem/1.75 "Palatino Linotype", Palatino, KaiTi, STKaiti, "Kaiti SC", serif; touch-action: none; }
+  #book, .group { position: absolute; inset: 0; overflow: hidden; }
+  .group { pointer-events: none; }
+  .sheet { position: absolute; inset: 0; will-change: transform; }
+  .sheet canvas { position: absolute; }
+  .text { position: absolute; color: var(--ink); overflow: auto; scrollbar-width: none; pointer-events: auto; touch-action: pan-y; padding-bottom: 2.5rem; mask-image: linear-gradient(#000 calc(100% - 2.5rem), transparent); }
+  .seq { font-size: 1.15rem; }
+  h1, h2 { font-weight: 400; line-height: 1.2; }
+  h1 { font-size: clamp(3rem, 6.4vw, 6rem); margin: .1em 0 0 -.03em; filter: url(#ink); }
+  .en { font-style: italic; font-size: 1.3rem; margin-top: .3rem; }
+  h2 { font-size: 1.65rem; margin: 1.5rem 0 .3rem; filter: url(#ink); }
+  .text p + p { margin-top: .35rem; }
+  ol { padding-left: 1.4em; margin-top: .5rem; font-size: 1.05rem; line-height: 1.6; }
+  button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+  button:focus-visible { outline: 2px solid currentColor; outline-offset: 5px; }
+  .hole { position: absolute; border-radius: 50%; pointer-events: auto; }
+  .name { position: absolute; color: var(--ink); white-space: nowrap; pointer-events: auto; font-size: 1.6rem; line-height: 1.2; transform: translate(-50%, 0) rotate(-2deg); }
+  .name small { display: block; font-size: 1.05rem; }
+  .name:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .25em; }
+  #map { position: absolute; z-index: 50; left: clamp(1.25rem, 5vw, 5rem); bottom: 1.5rem; width: 19rem; height: 4.5rem; color: #1b2438; transition: color .4s; }
+  #map.dark { color: #e4ecef; }
+  #map svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  #map path { fill: none; stroke: currentColor; stroke-width: 1.2; }
+  #map button { position: absolute; width: 24px; height: 24px; margin: -12px; }
+  #map button::before { content: ""; position: absolute; inset: 8px; border-radius: 50%; background: currentColor; }
+  #map button[aria-current]::before { inset: 3px; background: none; border: 2px solid currentColor; }
+  .name.side { font-size: 1.35rem; }
+  .text a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: .25em; }
+  .text .about { margin-top: 2rem; }
+  .text blockquote { margin-top: .6rem; }
+  .text ul { padding-left: 1.4em; margin-top: .5rem; }
+  h1 .redacted { font-size: .6em; white-space: nowrap; text-decoration: none; }
+  h1 .redacted i { width: 1.6em; }
+  .redacted i { display: inline-block; width: 7rem; height: 1em; margin-right: .6rem; background: currentColor; vertical-align: -.12em; }
+  #map .blank::before { background: none; border: 1px solid currentColor; }
+  #map .heart::before { background: #e2b04a; inset: 5px; }
+  #out { position: absolute; left: calc(100% + 1.4rem); top: 50%; transform: translateY(-50%); white-space: nowrap; font-size: 1.1rem; color: inherit; text-decoration: none; }
+  #out:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .25em; }
+  #hint { position: absolute; left: 0; bottom: 100%; font-size: 1.05rem; white-space: nowrap; }
+  @media (orientation: portrait) {
+    body { font-size: 1.05rem; line-height: 1.6; }
+    h1 { font-size: 3rem; }
+    h2 { font-size: 1.35rem; margin-top: .8rem; }
+    #map { bottom: .9rem; height: 3.2rem; width: 14.5rem; }
+  }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="ink"><feTurbulence type="fractalNoise" baseFrequency=".06" numOctaves="3" seed="4"/><feDisplacementMap in="SourceGraphic" scale="3.2"/></filter></svg>
+<main id="book"></main>
+<nav id="map" aria-label="所在的位置"><p id="hint"></p><a id="out" href="../index.html#%E7%94%B5%E5%B7%A5">回到球面</a></nav>
+<script id="data" type="application/json">{"name":"电工","seed":5777,"nodes":[{"n":9,"title":"电工","where":"序列9","html":"\u003cp class=\"seq\">序列9\u003c/p>\u003ch1>电工\u003c/h1>\u003ch2>感电\u003c/h2>\u003cp>可以微妙感知到周围电流强度\u003c/p>\u003cdiv class=\"about\">\u003ch2>奇异电场\u003c/h2>\u003cp>核心概念：电磁、能量\u003c/p>\u003cp>这是一条以‘电磁掌控、电荷支配’为核心的超凡路径。通过构筑电流节点、操控电场，实现对物质的传导与转化。\u003c/p>\u003c/div>"},{"n":8,"title":"静电师","where":"序列8","html":"\u003cp class=\"seq\">序列8\u003c/p>\u003ch1>静电师\u003c/h1>\u003ch2>法术电场\u003c/h2>\u003cp>在身边积蓄法术场，当他人靠近时自动消耗积蓄的能量电击对方；也可以主动消耗能量制造远距离电击。\u003c/p>\n\u003cp>当他人处于法术场影响范围内时，标记对方并在对方身上积蓄神秘学电荷，增幅对方受到法术电击的影响\u003c/p>"},{"n":7,"title":"节点学徒","where":"序列7","html":"\u003cp class=\"seq\">序列7\u003c/p>\u003ch1>节点学徒\u003c/h1>\u003ch2>电流节点\u003c/h2>\u003cp>临时制造脆弱的浮空电流节点。电流节点可以随意移动，积蓄法术场并释放自身和电相关的能力。\u003c/p>"},{"n":6,"title":"奇异电场研究者","where":"序列6","html":"\u003cp class=\"seq\">序列6\u003c/p>\u003ch1>奇异电场研究者\u003c/h1>\u003ch2>奇异电流\u003c/h2>\u003cp>赋予法术闪电额外的神秘学麻痹，眩晕效果，并可以使其获得一定物质属性（电流攻击变为实体，击中敌人产生冲击，割伤等效果，并以相对缓慢的速度飞行）；大幅降低和电相关的法术的施法难度\u003c/p>\u003ch2>磁场控制\u003c/h2>\u003cp>可以一定程度在法术场内操纵磁力\u003c/p>"},{"n":5,"title":"磁暴工匠","where":"序列5","html":"\u003cp class=\"seq\">序列5\u003c/p>\u003ch1>磁暴工匠\u003c/h1>\u003ch2>节点部署\u003c/h2>\u003cp>大幅提升节点制造速度，可以制造一定数量的永久虚拟节点（无实体，无法被攻击）\u003c/p>\u003ch2>节点引爆\u003c/h2>\u003cp>主动引爆实体节点，将积蓄的能量一次性释放\u003c/p>\u003ch2>能量回收\u003c/h2>\u003cp>法术电流击中敌人后逸散为能量，可以被能量场捕获；能量场可以吸收周围绝大部分形式的能量。\u003c/p>"},{"n":4,"title":"电磁织网者","where":"序列4","html":"\u003cp class=\"seq\">序列4\u003c/p>\u003ch1>电磁织网者\u003c/h1>\u003ch2>弹射\u003c/h2>\u003cp>法术电流可以于节点之间弹射，每弹射一次，其所蕴含的能量自动增长一部分并增强其神秘学特质；可操纵弹射时分裂为多个小法术电流弹射向不同方向\u003c/p>"},{"n":3,"title":"电荷行刑官","where":"序列3","html":"\u003cp class=\"seq\">序列3\u003c/p>\u003ch1>电荷行刑官\u003c/h1>\u003ch2>奇异电荷\u003c/h2>\u003cp>可以将电荷注入到物体中，使其成为电击的导体并增幅流过的电流。加快电荷注入敌人体内的速度，并压制敌人的神秘侧能力。\u003c/p>"},{"n":2,"title":"电流奇术师","where":"序列2","html":"\u003cp class=\"seq\">序列2\u003c/p>\u003ch1>电流奇术师\u003c/h1>\u003ch2>电能转化\u003c/h2>\u003cp>在自身法术场内，可将其他物质与存在转化为电流，或将电流转化为其他物质与存在。\u003c/p>"},{"n":1,"title":"跃迁者","where":"序列1","html":"\u003cp class=\"seq\">序列1\u003c/p>\u003ch1>跃迁者\u003c/h1>\u003ch2>高维电场\u003c/h2>\u003cp>可以制造出高维电场，跨越时间和空间进行电击与能量传递。\u003c/p>\n\u003cp>可以化身电流跃迁到电场内的任意位置。\u003c/p>"},{"n":0,"title":"奇异电场之主","where":"序列0","gold":true,"html":"\u003cp class=\"seq\">序列0\u003c/p>\u003ch1>奇异电场之主\u003c/h1>\u003ch2>奇异电磁界域\u003c/h2>\u003cp>将电场覆盖到所有空间，形成一个巨大的电磁界域。\u003c/p>\u003cdiv class=\"about\">\u003ch2>附近的路\u003c/h2>\u003cp>\u003ca href=\"%E8%82%A5%E5%A4%A7%E8%80%85.html#%E5%87%9D%E8%81%9A%E4%BD%93\">凝聚体\u003c/a>、\u003ca href=\"%E6%B5%8B%E8%B7%9D%E4%BA%BA.html#%E7%90%83\">球\u003c/a>、\u003ca href=\"%E7%BA%BA%E7%BA%B1%E5%B7%A5.html#%E7%BB%B3%E5%8C%A0\">绳匠\u003c/a>、\u003ca href=\"%E7%87%83%E7%83%A7%E7%93%B6.html#%E9%80%90%E7%84%B0%E8%80%85\">逐焰者\u003c/a>、\u003ca href=\"%E8%88%9E%E8%80%85.html#%E8%99%9A%E7%A9%BA\">虚空\u003c/a>、\u003ca href=\"%E7%BE%A4%E4%BC%97.html#%E9%9B%86%E7%BE%A4\">集群\u003c/a>\u003c/p>\u003c/div>"}],"roads":[{"name":"奇异电场","path":[0,1,2,3,4,5,6,7,8,9]}]}</script>
+<script src="../../brush.js"></script>
+<script src="../motifs.js"></script>
+<script src="../plates.js"></script>
+<script src="../sheet.js"></script>
+<script src="../tunnel.js"></script>
+</body>
+</html>

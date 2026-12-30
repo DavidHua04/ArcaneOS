@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1">
+<title>剑术学徒，序列</title>
+<style>
+  @view-transition { navigation: auto; }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { position: fixed; inset: 0; overflow: hidden; background: #071a33; }
+  body { font: 1.15rem/1.75 "Palatino Linotype", Palatino, KaiTi, STKaiti, "Kaiti SC", serif; touch-action: none; }
+  #book, .group { position: absolute; inset: 0; overflow: hidden; }
+  .group { pointer-events: none; }
+  .sheet { position: absolute; inset: 0; will-change: transform; }
+  .sheet canvas { position: absolute; }
+  .text { position: absolute; color: var(--ink); overflow: auto; scrollbar-width: none; pointer-events: auto; touch-action: pan-y; padding-bottom: 2.5rem; mask-image: linear-gradient(#000 calc(100% - 2.5rem), transparent); }
+  .seq { font-size: 1.15rem; }
+  h1, h2 { font-weight: 400; line-height: 1.2; }
+  h1 { font-size: clamp(3rem, 6.4vw, 6rem); margin: .1em 0 0 -.03em; filter: url(#ink); }
+  .en { font-style: italic; font-size: 1.3rem; margin-top: .3rem; }
+  h2 { font-size: 1.65rem; margin: 1.5rem 0 .3rem; filter: url(#ink); }
+  .text p + p { margin-top: .35rem; }
+  ol { padding-left: 1.4em; margin-top: .5rem; font-size: 1.05rem; line-height: 1.6; }
+  button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+  button:focus-visible { outline: 2px solid currentColor; outline-offset: 5px; }
+  .hole { position: absolute; border-radius: 50%; pointer-events: auto; }
+  .name { position: absolute; color: var(--ink); white-space: nowrap; pointer-events: auto; font-size: 1.6rem; line-height: 1.2; transform: translate(-50%, 0) rotate(-2deg); }
+  .name small { display: block; font-size: 1.05rem; }
+  .name:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .25em; }
+  #map { position: absolute; z-index: 50; left: clamp(1.25rem, 5vw, 5rem); bottom: 1.5rem; width: 19rem; height: 4.5rem; color: #1b2438; transition: color .4s; }
+  #map.dark { color: #e4ecef; }
+  #map svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  #map path { fill: none; stroke: currentColor; stroke-width: 1.2; }
+  #map button { position: absolute; width: 24px; height: 24px; margin: -12px; }
+  #map button::before { content: ""; position: absolute; inset: 8px; border-radius: 50%; background: currentColor; }
+  #map button[aria-current]::before { inset: 3px; background: none; border: 2px solid currentColor; }
+  .name.side { font-size: 1.35rem; }
+  .text a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: .25em; }
+  .text .about { margin-top: 2rem; }
+  .text blockquote { margin-top: .6rem; }
+  .text ul { padding-left: 1.4em; margin-top: .5rem; }
+  h1 .redacted { font-size: .6em; white-space: nowrap; text-decoration: none; }
+  h1 .redacted i { width: 1.6em; }
+  .redacted i { display: inline-block; width: 7rem; height: 1em; margin-right: .6rem; background: currentColor; vertical-align: -.12em; }
+  #map .blank::before { background: none; border: 1px solid currentColor; }
+  #map .heart::before { background: #e2b04a; inset: 5px; }
+  #out { position: absolute; left: calc(100% + 1.4rem); top: 50%; transform: translateY(-50%); white-space: nowrap; font-size: 1.1rem; color: inherit; text-decoration: none; }
+  #out:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .25em; }
+  #hint { position: absolute; left: 0; bottom: 100%; font-size: 1.05rem; white-space: nowrap; }
+  @media (orientation: portrait) {
+    body { font-size: 1.05rem; line-height: 1.6; }
+    h1 { font-size: 3rem; }
+    h2 { font-size: 1.35rem; margin-top: .8rem; }
+    #map { bottom: .9rem; height: 3.2rem; width: 14.5rem; }
+  }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="ink"><feTurbulence type="fractalNoise" baseFrequency=".06" numOctaves="3" seed="4"/><feDisplacementMap in="SourceGraphic" scale="3.2"/></filter></svg>
+<main id="book"></main>
+<nav id="map" aria-label="所在的位置"><p id="hint"></p><a id="out" href="../index.html#%E5%89%91%E6%9C%AF%E5%AD%A6%E5%BE%92">回到球面</a></nav>
+<script id="data" type="application/json">{"name":"剑术学徒","seed":116,"nodes":[{"n":9,"title":"剑术学徒","where":"序列9","html":"\u003cp class=\"seq\">序列9\u003c/p>\u003ch1>剑术学徒\u003c/h1>\u003ch2>剑术修行\u003c/h2>\u003cp>通过不断坚持训练可以不断增强体魄并神秘学上强化自身剑术效果。\u003c/p>\u003cdiv class=\"about\">\u003ch2>剑客\u003c/h2>\u003cp>核心概念：剑、武道、意志\u003c/p>\u003c/div>"},{"n":8,"title":"剑士","where":"序列8","html":"\u003cp class=\"seq\">序列8\u003c/p>\u003ch1>剑士\u003c/h1>\u003ch2>剑道\u003c/h2>\u003cp>当使用剑的时候，可以感受到自身此次剑术的完美程度（和物理层面的发力等，精神层面的感知引导等，意志层面的集中等均相关）；当剑术越贴近完美，此次攻击的威力就越大。理论上，当剑术无限趋近于完美时，此次攻击的效果将被增幅至无限大。\u003c/p>"},{"n":7,"title":"剑徒","where":"序列7","html":"\u003cp class=\"seq\">序列7\u003c/p>\u003ch1>剑徒\u003c/h1>\u003ch2>精\u003c/h2>\u003cp>获得更强的体魄和更快的反应速度；个人精气寄托于剑上，只要剑在身边就不会感到疲劳。\u003c/p>"},{"n":6,"title":"剑修","where":"序列6","html":"\u003cp class=\"seq\">序列6\u003c/p>\u003ch1>剑修\u003c/h1>\u003ch2>气\u003c/h2>\u003cp>挥动剑时可以将斩出剑气。\u003c/p>\n\u003cp>意志集中在剑上时会在身体周围聚拢剑气，形成一个保护罩，抵挡住一定程度的攻击；可以选择撤去一切防御将全部意志集中在斩击上。\u003c/p>"},{"n":5,"title":"剑客","where":"序列5","html":"\u003cp class=\"seq\">序列5\u003c/p>\u003ch1>剑客\u003c/h1>\u003ch2>神\u003c/h2>\u003cp>只要斩击足够完美，一切都可以被斩灭。越抽象的东西需要的斩击越完美。\u003c/p>\n\u003col>\u003cli>斩击可以斩灭诅咒等负面效果\u003c/li>\u003cli>斩击可以斩灭某些物质的属性（比如斩灭火焰的热属性让它变成普通的水蒸气）\u003c/li>\u003cli>斩击可以斩灭某些物质的神秘属性（比如斩灭某个物品的神秘属性让它变成普通的物品）\u003c/li>\u003c/ol>"},{"n":4,"title":"剑客","where":"序列4","html":"\u003cp class=\"seq\">序列4\u003c/p>\u003ch1>剑客\u003c/h1>\u003ch2>神\u003c/h2>\u003cp>增强意志对于剑的完美程度的影响，使得通过意志的集中可以大幅提升剑术的完美程度。\u003c/p>"},{"n":3,"title":"剑客","where":"序列3","html":"\u003cp class=\"seq\">序列3\u003c/p>\u003ch1>剑客\u003c/h1>\u003ch2>神\u003c/h2>\u003cp>增强意志对于剑的完美程度的影响，使得通过意志的集中可以大幅提升剑术的完美程度。\u003c/p>"},{"n":2,"title":"剑客","where":"序列2","html":"\u003cp class=\"seq\">序列2\u003c/p>\u003ch1>剑客\u003c/h1>\u003ch2>神\u003c/h2>\u003cp>增强意志对于剑的完美程度的影响，使得通过意志的集中可以大幅提升剑术的完美程度。\u003c/p>"},{"n":1,"title":"剑客","where":"序列1","html":"\u003cp class=\"seq\">序列1\u003c/p>\u003ch1>剑客\u003c/h1>\u003ch2>神\u003c/h2>\u003cp>增强意志对于剑的完美程度的影响，使得通过意志的集中可以大幅提升剑术的完美程度。\u003c/p>"},{"n":0,"title":"剑客","where":"序列0","gold":true,"html":"\u003cp class=\"seq\">序列0\u003c/p>\u003ch1>剑客\u003c/h1>\u003ch2>剑\u003c/h2>\u003cp>每一剑都必定是完美的，无法被任何因素干扰或削弱。\u003c/p>\u003cdiv class=\"about\">\u003ch2>附近的路\u003c/h2>\u003cp>\u003ca href=\"%E9%94%BB%E4%BD%93%E8%80%85.html#%E4%BD%93%E9%AD%84\">体魄\u003c/a>、\u003ca href=\"%E9%94%BB%E4%BD%93%E8%80%85.html#%E6%A2%B0%E6%AD%A6%E8%80%85\">械武者\u003c/a>、\u003ca href=\"%E4%B8%8A%E5%8F%B8.html#%E5%90%9B%E4%B8%BB\">君主\u003c/a>、\u003ca href=\"%E4%B8%8A%E5%8F%B8.html#%E7%BB%9F%E5%B8%85\">统帅\u003c/a>、\u003ca href=\"%E5%BE%92%E6%AD%A5%E8%80%85.html#%E6%9E%AA%E6%89%8B\">枪手\u003c/a>、\u003ca href=\"%E5%BE%92%E6%AD%A5%E8%80%85.html#%E6%B8%B8%E7%8C%8E%E6%89%8B\">游猎手\u003c/a>\u003c/p>\u003c/div>"}],"roads":[{"name":"剑客","path":[0,1,2,3,4,5,6,7,8,9]}]}</script>
+<script src="../../brush.js"></script>
+<script src="../motifs.js"></script>
+<script src="../plates.js"></script>
+<script src="../sheet.js"></script>
+<script src="../tunnel.js"></script>
+</body>
+</html>

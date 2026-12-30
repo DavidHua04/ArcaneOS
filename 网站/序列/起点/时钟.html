@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1">
+<title>时钟，序列</title>
+<style>
+  @view-transition { navigation: auto; }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { position: fixed; inset: 0; overflow: hidden; background: #071a33; }
+  body { font: 1.15rem/1.75 "Palatino Linotype", Palatino, KaiTi, STKaiti, "Kaiti SC", serif; touch-action: none; }
+  #book, .group { position: absolute; inset: 0; overflow: hidden; }
+  .group { pointer-events: none; }
+  .sheet { position: absolute; inset: 0; will-change: transform; }
+  .sheet canvas { position: absolute; }
+  .text { position: absolute; color: var(--ink); overflow: auto; scrollbar-width: none; pointer-events: auto; touch-action: pan-y; padding-bottom: 2.5rem; mask-image: linear-gradient(#000 calc(100% - 2.5rem), transparent); }
+  .seq { font-size: 1.15rem; }
+  h1, h2 { font-weight: 400; line-height: 1.2; }
+  h1 { font-size: clamp(3rem, 6.4vw, 6rem); margin: .1em 0 0 -.03em; filter: url(#ink); }
+  .en { font-style: italic; font-size: 1.3rem; margin-top: .3rem; }
+  h2 { font-size: 1.65rem; margin: 1.5rem 0 .3rem; filter: url(#ink); }
+  .text p + p { margin-top: .35rem; }
+  ol { padding-left: 1.4em; margin-top: .5rem; font-size: 1.05rem; line-height: 1.6; }
+  button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+  button:focus-visible { outline: 2px solid currentColor; outline-offset: 5px; }
+  .hole { position: absolute; border-radius: 50%; pointer-events: auto; }
+  .name { position: absolute; color: var(--ink); white-space: nowrap; pointer-events: auto; font-size: 1.6rem; line-height: 1.2; transform: translate(-50%, 0) rotate(-2deg); }
+  .name small { display: block; font-size: 1.05rem; }
+  .name:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .25em; }
+  #map { position: absolute; z-index: 50; left: clamp(1.25rem, 5vw, 5rem); bottom: 1.5rem; width: 19rem; height: 4.5rem; color: #1b2438; transition: color .4s; }
+  #map.dark { color: #e4ecef; }
+  #map svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  #map path { fill: none; stroke: currentColor; stroke-width: 1.2; }
+  #map button { position: absolute; width: 24px; height: 24px; margin: -12px; }
+  #map button::before { content: ""; position: absolute; inset: 8px; border-radius: 50%; background: currentColor; }
+  #map button[aria-current]::before { inset: 3px; background: none; border: 2px solid currentColor; }
+  .name.side { font-size: 1.35rem; }
+  .text a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: .25em; }
+  .text .about { margin-top: 2rem; }
+  .text blockquote { margin-top: .6rem; }
+  .text ul { padding-left: 1.4em; margin-top: .5rem; }
+  h1 .redacted { font-size: .6em; white-space: nowrap; text-decoration: none; }
+  h1 .redacted i { width: 1.6em; }
+  .redacted i { display: inline-block; width: 7rem; height: 1em; margin-right: .6rem; background: currentColor; vertical-align: -.12em; }
+  #map .blank::before { background: none; border: 1px solid currentColor; }
+  #map .heart::before { background: #e2b04a; inset: 5px; }
+  #out { position: absolute; left: calc(100% + 1.4rem); top: 50%; transform: translateY(-50%); white-space: nowrap; font-size: 1.1rem; color: inherit; text-decoration: none; }
+  #out:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .25em; }
+  #hint { position: absolute; left: 0; bottom: 100%; font-size: 1.05rem; white-space: nowrap; }
+  @media (orientation: portrait) {
+    body { font-size: 1.05rem; line-height: 1.6; }
+    h1 { font-size: 3rem; }
+    h2 { font-size: 1.35rem; margin-top: .8rem; }
+    #map { bottom: .9rem; height: 3.2rem; width: 14.5rem; }
+  }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="ink"><feTurbulence type="fractalNoise" baseFrequency=".06" numOctaves="3" seed="4"/><feDisplacementMap in="SourceGraphic" scale="3.2"/></filter></svg>
+<main id="book"></main>
+<nav id="map" aria-label="所在的位置"><p id="hint"></p><a id="out" href="../index.html#%E6%97%B6%E9%92%9F">回到球面</a></nav>
+<script id="data" type="application/json">{"name":"时钟","seed":7771,"nodes":[{"n":9,"title":"时钟","where":"序列9","html":"\u003cp class=\"seq\">序列9\u003c/p>\u003ch1>时钟\u003c/h1>\u003ch2>时间感知\u003c/h2>\u003cp>时间感大幅提升，灵性小幅度提升。\u003c/p>\u003cdiv class=\"about\">\u003ch2>时光游商\u003c/h2>\u003cp>核心概念：时间、交易\u003c/p>\u003c/div>"},{"n":8,"title":"钟表校对者","where":"序列8","html":"\u003cp class=\"seq\">序列8\u003c/p>\u003ch1>钟表校对者\u003c/h1>\u003ch2>时感扭曲\u003c/h2>\u003cp>可以扭曲他人或自身的时间感知能力\u003c/p>"},{"n":7,"title":"售时人","where":"序列7","html":"\u003cp class=\"seq\">序列7\u003c/p>\u003ch1>售时人\u003c/h1>\u003ch2>售卖时光\u003c/h2>\u003cp>可以付出自身的寿命，与他人达成一致后换取他人的事物与能力使用权（若对方死亡则无法使用对方的能力）\u003c/p>"},{"n":6,"title":"预言家","where":"序列6","html":"\u003cp class=\"seq\">序列6\u003c/p>\u003ch1>预言家\u003c/h1>\u003ch2>未来视觉\u003c/h2>\u003cp>可以看到未来发生事件的片段。\u003c/p>"},{"n":5,"title":"永生贵族","where":"序列5","html":"\u003cp class=\"seq\">序列5\u003c/p>\u003ch1>永生贵族\u003c/h1>\u003ch2>永生之血\u003c/h2>\u003cp>不断恢复寿命（恢复速度大于流逝速度）\u003c/p>"},{"n":4,"title":"时之眷属","where":"序列4","html":"\u003cp class=\"seq\">序列4\u003c/p>\u003ch1>时之眷属\u003c/h1>\u003ch2>时光冲刷\u003c/h2>\u003cp>随着时间推移逐渐获得全方位的属性提升。\u003c/p>\u003ch2>时空秘法\u003c/h2>\u003cp>使用时空类法术效果大幅提升，并降低施法难度。\u003c/p>"},{"n":3,"title":"时间窃贼","where":"序列3","html":"\u003cp class=\"seq\">序列3\u003c/p>\u003ch1>时间窃贼\u003c/h1>\u003ch2>时间窃取\u003c/h2>\u003cp>远距离窃取他人的时间以补充自身寿命。被窃走时间的人会迅速衰老。\u003c/p>"},{"n":2,"title":"时光龙幼体","where":"序列2","html":"\u003cp class=\"seq\">序列2\u003c/p>\u003ch1>时光龙幼体\u003c/h1>\u003ch2>时光之龙\u003c/h2>\u003cp>成为时光龙族，属性大幅提升。\u003c/p>\u003ch2>时间吐息\u003c/h2>\u003cp>吐息可以持续性大幅度大范围造成时间窃取效果或者赠与时间效果，被击中的生物会急剧老化（或年轻化）。\u003c/p>"},{"n":1,"title":"时光龙","where":"序列1","html":"\u003cp class=\"seq\">序列1\u003c/p>\u003ch1>时光龙\u003c/h1>\u003ch2>时间操控\u003c/h2>\u003cp>能够进行时间停止、时间加速/减速、时间回溯（有限地修复物体或逆转伤害）、预见未来片段。\u003c/p>"},{"n":0,"title":"时光游商","where":"序列0","gold":true,"html":"\u003cp class=\"seq\">序列0\u003c/p>\u003ch1>时光游商\u003c/h1>\u003ch2>跨时空交易\u003c/h2>\u003cp>可以跨越时空与任何存在进行交易，交换的内容可以是物质、能力、记忆、时间等任何事物。\u003c/p>\u003cdiv class=\"about\">\u003ch2>附近的路\u003c/h2>\u003cp>\u003ca href=\"%E9%80%BB%E8%BE%91%E5%AD%A6%E5%BE%92.html#%E5%AE%8C%E7%BE%8E%E8%80%85\">完美者\u003c/a>、\u003ca href=\"%E9%80%BB%E8%BE%91%E5%AD%A6%E5%BE%92.html#%E6%82%96%E8%AE%BA\">悖论\u003c/a>、\u003ca href=\"%E6%8B%BE%E7%8F%8D%E8%80%85.html#%E6%94%B6%E8%97%8F%E5%AE%B6\">收藏家\u003c/a>、\u003ca href=\"%E5%81%B7%E7%AA%A5%E8%80%85.html#%E9%9A%90%E7%A7%98%E7%9B%91%E8%A7%86\">隐秘监视\u003c/a>、\u003ca href=\"%E5%96%84%E4%BA%BA.html#%E5%96%84%E4%BA%BA\">善人\u003c/a>、\u003ca href=\"Tier%201.html#%E7%8E%A9%E5%AE%B6\">玩家\u003c/a>\u003c/p>\u003c/div>"}],"roads":[{"name":"时光游商","path":[0,1,2,3,4,5,6,7,8,9]}]}</script>
+<script src="../../brush.js"></script>
+<script src="../motifs.js"></script>
+<script src="../plates.js"></script>
+<script src="../sheet.js"></script>
+<script src="../tunnel.js"></script>
+</body>
+</html>

@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1">
+<title>信徒，序列</title>
+<style>
+  @view-transition { navigation: auto; }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { position: fixed; inset: 0; overflow: hidden; background: #071a33; }
+  body { font: 1.15rem/1.75 "Palatino Linotype", Palatino, KaiTi, STKaiti, "Kaiti SC", serif; touch-action: none; }
+  #book, .group { position: absolute; inset: 0; overflow: hidden; }
+  .group { pointer-events: none; }
+  .sheet { position: absolute; inset: 0; will-change: transform; }
+  .sheet canvas { position: absolute; }
+  .text { position: absolute; color: var(--ink); overflow: auto; scrollbar-width: none; pointer-events: auto; touch-action: pan-y; padding-bottom: 2.5rem; mask-image: linear-gradient(#000 calc(100% - 2.5rem), transparent); }
+  .seq { font-size: 1.15rem; }
+  h1, h2 { font-weight: 400; line-height: 1.2; }
+  h1 { font-size: clamp(3rem, 6.4vw, 6rem); margin: .1em 0 0 -.03em; filter: url(#ink); }
+  .en { font-style: italic; font-size: 1.3rem; margin-top: .3rem; }
+  h2 { font-size: 1.65rem; margin: 1.5rem 0 .3rem; filter: url(#ink); }
+  .text p + p { margin-top: .35rem; }
+  ol { padding-left: 1.4em; margin-top: .5rem; font-size: 1.05rem; line-height: 1.6; }
+  button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+  button:focus-visible { outline: 2px solid currentColor; outline-offset: 5px; }
+  .hole { position: absolute; border-radius: 50%; pointer-events: auto; }
+  .name { position: absolute; color: var(--ink); white-space: nowrap; pointer-events: auto; font-size: 1.6rem; line-height: 1.2; transform: translate(-50%, 0) rotate(-2deg); }
+  .name small { display: block; font-size: 1.05rem; }
+  .name:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .25em; }
+  #map { position: absolute; z-index: 50; left: clamp(1.25rem, 5vw, 5rem); bottom: 1.5rem; width: 19rem; height: 4.5rem; color: #1b2438; transition: color .4s; }
+  #map.dark { color: #e4ecef; }
+  #map svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  #map path { fill: none; stroke: currentColor; stroke-width: 1.2; }
+  #map button { position: absolute; width: 24px; height: 24px; margin: -12px; }
+  #map button::before { content: ""; position: absolute; inset: 8px; border-radius: 50%; background: currentColor; }
+  #map button[aria-current]::before { inset: 3px; background: none; border: 2px solid currentColor; }
+  .name.side { font-size: 1.35rem; }
+  .text a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: .25em; }
+  .text .about { margin-top: 2rem; }
+  .text blockquote { margin-top: .6rem; }
+  .text ul { padding-left: 1.4em; margin-top: .5rem; }
+  h1 .redacted { font-size: .6em; white-space: nowrap; text-decoration: none; }
+  h1 .redacted i { width: 1.6em; }
+  .redacted i { display: inline-block; width: 7rem; height: 1em; margin-right: .6rem; background: currentColor; vertical-align: -.12em; }
+  #map .blank::before { background: none; border: 1px solid currentColor; }
+  #map .heart::before { background: #e2b04a; inset: 5px; }
+  #out { position: absolute; left: calc(100% + 1.4rem); top: 50%; transform: translateY(-50%); white-space: nowrap; font-size: 1.1rem; color: inherit; text-decoration: none; }
+  #out:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .25em; }
+  #hint { position: absolute; left: 0; bottom: 100%; font-size: 1.05rem; white-space: nowrap; }
+  @media (orientation: portrait) {
+    body { font-size: 1.05rem; line-height: 1.6; }
+    h1 { font-size: 3rem; }
+    h2 { font-size: 1.35rem; margin-top: .8rem; }
+    #map { bottom: .9rem; height: 3.2rem; width: 14.5rem; }
+  }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="ink"><feTurbulence type="fractalNoise" baseFrequency=".06" numOctaves="3" seed="4"/><feDisplacementMap in="SourceGraphic" scale="3.2"/></filter></svg>
+<main id="book"></main>
+<nav id="map" aria-label="所在的位置"><p id="hint"></p><a id="out" href="../index.html#%E4%BF%A1%E5%BE%92">回到球面</a></nav>
+<script id="data" type="application/json">{"name":"信徒","seed":4123,"nodes":[{"n":9,"title":"信徒","where":"序列9","html":"\u003cp class=\"seq\">序列9\u003c/p>\u003ch1>信徒\u003c/h1>\u003ch2>信仰\u003c/h2>\u003cp>对圣光的信仰使你的精神抗性提升。\u003c/p>\u003cdiv class=\"about\">\u003ch2>圣教军\u003c/h2>\u003cp>核心概念：圣光、信仰\u003c/p>\u003c/div>"},{"n":8,"title":"虔信者","where":"序列8","html":"\u003cp class=\"seq\">序列8\u003c/p>\u003ch1>虔信者\u003c/h1>\u003ch2>祈祷\u003c/h2>\u003cp>向圣光祈祷，冥冥之中影响命运使得自身所祈祷之事更有可能发生\u003c/p>"},{"n":7,"title":"传教士","where":"序列7","html":"\u003cp class=\"seq\">序列7\u003c/p>\u003ch1>传教士\u003c/h1>\u003ch2>光辉\u003c/h2>\u003cp>制造圣光。圣光可以驱散一切被认定为负面效果的影响，但越抽象的事物驱散所需的消耗越高。\u003c/p>\n\u003col>\u003cli>治愈伤口\u003c/li>\u003cli>驱散诅咒\u003c/li>\u003cli>消除敌人攻击（消除实体攻击需较高位格）\u003c/li>\u003cli>消除敌人灵性\u003c/li>\u003cli>消除敌人生命力\u003c/li>\u003cli>消除死亡这一规律（需极高位格）\u003c/li>\u003c/ol>"},{"n":6,"title":"圣教军","where":"序列6","html":"\u003cp class=\"seq\">序列6\u003c/p>\u003ch1>圣教军\u003c/h1>\u003ch2>塑光\u003c/h2>\u003cp>可以将圣光塑造成武器与护甲等。\u003c/p>\n\u003col>\u003cli>制造圣光大剑，护甲\u003c/li>\u003cli>在枪管中制造圣光子弹，无需装弹无限射击\u003c/li>\u003cli>于半空塑造圣光砖头，猛蹬借助反作用力空中跳跃变向\u003c/li>\u003c/ol>\u003ch2>圣躯\u003c/h2>\u003cp>体质得到增强，于圣光下增强效果大幅提升。\u003c/p>"},{"n":5,"title":"神圣猎手","where":"序列5","html":"\u003cp class=\"seq\">序列5\u003c/p>\u003ch1>神圣猎手\u003c/h1>\u003ch2>融光\u003c/h2>\u003cp>可以与光融合，在光线下隐匿身形，快速移动，穿过狭小的空间并一定程度免疫物理影响。\u003c/p>"},{"n":4,"title":"代行者","where":"序列4","html":"\u003cp class=\"seq\">序列4\u003c/p>\u003ch1>代行者\u003c/h1>\u003ch2>神圣缔造\u003c/h2>\u003cp>可以创造出圣光生物。\u003c/p>"},{"n":3,"title":"白骑士","where":"序列3","html":"\u003cp class=\"seq\">序列3\u003c/p>\u003ch1>白骑士\u003c/h1>\u003ch2>神圣意志\u003c/h2>\u003cp>光辉的效果不再依托于圣光，可以随个人意志直接作用于心中所想之处。\u003c/p>"},{"n":2,"title":"圣裁者","where":"序列2","html":"\u003cp class=\"seq\">序列2\u003c/p>\u003ch1>圣裁者\u003c/h1>\u003ch2>神裁\u003c/h2>\u003cp>宣称一个事物是邪恶的，标记对方（可以感知到对方位置与状态）并增强神圣意志对其的效果。\u003c/p>"},{"n":1,"title":"高维圣辉","where":"序列1","html":"\u003cp class=\"seq\">序列1\u003c/p>\u003ch1>高维圣辉\u003c/h1>\u003ch2>纯净光辉体\u003c/h2>\u003cp>可以变形为发光的几何体，于多维度穿梭。该状态下所有能力均得到提升。\u003c/p>"},{"n":0,"title":"圣光","where":"序列0","gold":true,"html":"\u003cp class=\"seq\">序列0\u003c/p>\u003ch1>圣光\u003c/h1>\u003ch2>圣光之源\u003c/h2>\u003cp>圣光的源头，给予所有圣光修习者力量，并从他们对圣光理念的认可中获得力量。\u003c/p>\u003cdiv class=\"about\">\u003ch2>附近的路\u003c/h2>\u003cp>\u003ca href=\"%E7%81%AD%E7%83%9B%E4%BA%BA.html#%E9%BB%91%E7%89%A9\">黑物\u003c/a>、\u003ca href=\"%E5%89%91%E6%9C%AF%E5%AD%A6%E5%BE%92.html#%E5%89%91%E5%AE%A2\">剑客\u003c/a>、\u003ca href=\"%E7%87%83%E7%83%A7%E7%93%B6.html#%E9%80%90%E7%84%B0%E8%80%85\">逐焰者\u003c/a>、\u003ca href=\"%E7%BE%A4%E4%BC%97.html#%E9%9B%86%E7%BE%A4\">集群\u003c/a>、\u003ca href=\"%E6%BA%BA%E5%B0%B8.html#%E5%86%A5%E6%B5%B7\">冥海\u003c/a>、\u003ca href=\"%E5%8D%9C%E9%95%9C%E5%B8%88.html#%E8%AF%A1%E9%95%9C\">诡镜\u003c/a>\u003c/p>\u003c/div>"}],"roads":[{"name":"圣教军","path":[0,1,2,3,4,5,6,7,8,9]}]}</script>
+<script src="../../brush.js"></script>
+<script src="../motifs.js"></script>
+<script src="../plates.js"></script>
+<script src="../sheet.js"></script>
+<script src="../tunnel.js"></script>
+</body>
+</html>

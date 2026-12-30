@@ -43,8 +43,8 @@ function paintGore(gi) {
 }
 function ghost(c, r) { pencil(c, () => { for (const f of [.99, 1, 1.015]) { c.lineWidth = 1.1; c.beginPath(); c.arc(jit(3), jit(3), r * f, jit(3), TAU * .93 + jit(3)); c.stroke(); } for (let k = -5; k < 6; k++) { const y = k * r * .16, w = Math.sqrt(r * r - y * y) * .86; seg(c, -w, y + 9, w, y - 9, 1.1, 2); } }); }
 
-const roadUrl = (road, to = '') => '路径/' + encodeURIComponent(road) + '.html' + to;
-const roadLinks = s => s.roads.map(road => `<a href="${roadUrl(road)}">${road}</a>`).join('、');
+const startUrl = s => '起点/' + encodeURIComponent(s.name) + '.html';
+const roadLinks = s => s.roads.map(road => `<a href="${startUrl(s)}#${encodeURIComponent(road)}">${road}</a>`).join('、');
 
 /* ---------- 把纸瓣糊到球上，或者摊平 ---------- */
 const gl = view.getContext('webgl2', { antialias: true, alpha: true, premultipliedAlpha: true });
@@ -130,7 +130,7 @@ function draw() {
   }
   if (inside) {
     const [x, y] = proj(inside.gx, inside.y), s0 = inside.r * from.Z * q(1) / R, s = Math.pow(s0, 1 - e), d = from.d, f = (1 - q(1)) * (1 - e), px = x + d[0] * f, py = y + d[1] * f;
-    D.save(); D.fillStyle = '#071a33'; D.beginPath(); D.arc(x, y, inside.r * Z * 1.05, 0, TAU); D.fill(); D.clip(); well(D, inside, px, py, R * s, 2, d[0] * (1 - e), d[1] * (1 - e)); D.restore();
+    D.save(); D.fillStyle = '#071a33'; D.beginPath(); D.arc(x, y, inside.r * Z * 1.05, 0, TAU); D.fill(); D.clip(); firstHoles(inside).forEach(([a, b, r], k) => { D.save(); D.beginPath(); D.arc(px + a * s, py + b * s, r * s * 1.06, 0, TAU); D.clip(); well(D, { ...inside, ...inside.split?.[k] }, px + a * s, py + b * s, r * s, 2, d[0] * (1 - e) - a * s * 1.2, d[1] * (1 - e) - b * s * 1.2); D.restore(); }); D.restore();
     sheet.style.visibility = 'visible'; sheet.style.clipPath = t < 1 ? `circle(${inside.r * Z * 1.05 / s}px at ${VX + (x - px) / s}px ${VY + (y - py) / s}px)` : ''; sheet.style.transform = `translate(${px - VX}px, ${py - VY}px) scale(${s})`; sheet.inert = t < 1;
   }
   view.style.visibility = t < 1 ? 'visible' : 'hidden';
@@ -185,25 +185,10 @@ function thread(a, b, word, words) { // 金线绕开别的洞口和名字，字�
   return { pts: p, at, path, text, far };
 }
 
-function paintSheet(s) { // 洞后面的第一张纸：序列9
-  const m = Math.max(W, H) * .32, k = Math.min(devicePixelRatio || 1, 1.25), cv = el('canvas'), c = cv.getContext('2d'); cv.width = (W + 2 * m) * k; cv.height = (H + 2 * m) * k;
-  Object.assign(cv.style, { left: -m + 'px', top: -m + 'px', width: W + 2 * m + 'px', height: H + 2 * m + 'px', boxShadow: '0 0 0 40vmax #a9b6c0' });
-  c.scale(k, k); c.translate(m + VX, m + VY); seed = s.seed + 5; c.lineCap = 'round';
-  const x0 = -VX - m, y0 = -VY - m, w = W + 2 * m, h = H + 2 * m, far = Math.hypot(w, h) * .62;
-  c.fillStyle = PAPER[0]; c.fillRect(x0, y0, w, h);
-  const g = c.createRadialGradient(0, 0, R * .9, 0, 0, far); g.addColorStop(0, 'rgb(255 255 255 / .55)'); g.addColorStop(.35, 'rgb(20 50 90 / 0)'); g.addColorStop(1, 'rgb(24 48 84 / .3)'); c.fillStyle = g; c.fillRect(x0, y0, w, h); paperGrain(c); c.fillRect(x0, y0, w, h);
-  const clear = tall ? (x, y) => y < H * .54 - VY - 14 : (x, y) => x > -VX + W * .43 + Math.sin(y * .02) * 14;
-  c.fillStyle = INK; c.strokeStyle = INK;
-  for (let r = R * 1.1, i = 0; r < far * 1.1; r += Math.max(3, 9 - i * .07), i++) for (let a = rnd(); a < TAU + 1;) { const l = .05 + rnd() * .3, p = [0, .25, .5, .75, 1].map(t => [Math.cos(a + l * t) * r, Math.sin(a + l * t) * r]); if (p[2][0] > x0 && p[2][0] < -x0 + w && p[2][1] > y0 && p[2][1] < y0 + h) { c.globalAlpha = (clear(...p[2]) ? 1 : .4) * (.06 + Math.min(.24, i * .004)); stroke(c, p, .8 + rnd() * .8); } a += l + .02 + rnd() * .09; }
-  U = Math.max(12, R * .08); FAR = Math.hypot(W - VX, Math.max(VY, H - VY)) + 40; OK = (x, y) => clear(x, y) && x > x0 && x < -x0 + w; c.globalAlpha = .92; motif(s.name)(c, R); c.globalAlpha = 1; rimHatch(c, R); punch(c, [0, 0, R]);
-  return cv;
-}
-function buildSheet(s) {
-  const t = el('div', 'text', `<p>序列9</p><h1>${s.name}</h1>${s.en ? `<p class="en" lang="en">${s.en}</p>` : ''}${s.html}<p class="out">${s.roads.length > 1 ? `往里走，会分成${roadLinks(s)}。` : `<a href="${roadUrl(s.roads[0], '#s8')}">往里走</a>`}</p>`);
-  t.addEventListener('click', e => { if (e.target.closest('a')) remember(); });
-  Object.assign(t.style, tall ? { left: '1.25rem', right: '1.25rem', top: H * .54 + 'px', bottom: '4rem' } : { left: 'clamp(1.25rem, 5vw, 5rem)', width: W * .335 + 'px', top: Math.max(24, H * .08) + 'px', maxHeight: H * .92 - 100 + 'px' });
-  sheet.style.transformOrigin = `${VX}px ${VY}px`; sheet.replaceChildren(paintSheet(s), t);
-  if (s.roads.length === 1) { const a = el('a', 'hole'); a.href = roadUrl(s.roads[0], '#s8'); a.ariaLabel = '往里走'; a.onclick = remember; Object.assign(a.style, { left: VX - R + 'px', top: VY - R + 'px', width: R * 2 + 'px', height: R * 2 + 'px' }); sheet.append(a); }
+const firstHoles = s => s.split ? splitHoles(s.split.length, R) : [[0, 0, R]];
+function buildSheet(s) { // 洞后面的第一张纸，和隧道里的第一层一样
+  const L = layoutOf(W, H), cv = paintSheet(L, { n: 9, seed: s.seed + 5, start: s.name, road: s.roads[0], holes: firstHoles(s), lord: s.lord }, Math.min(devicePixelRatio || 1, 1.25), Math.max(W, H) * .32); cv.style.boxShadow = '0 0 0 40vmax #a9b6c0';
+  const t = el('div', 'text', s.html); Object.assign(t.style, textStyle(L, 90)); sheet.style.transformOrigin = `${VX}px ${VY}px`; sheet.replaceChildren(cv, t);
 }
 
 /* ---------- 走动 ---------- */
@@ -225,7 +210,7 @@ function enter(s, k = wrap(s.g)) {
 function aim() { const o = proj(inside.gx, inside.y); from = { x: CX + (inside.gx - cam.x) * Z, y: CY + (inside.y - cam.y) * Z, Z, bend, names: nameAt(Z), cam: { ...cam }, d: drift(o[0], o[1], inside.r * Z) }; }
 function leave() { if (!inside || !t) return; dir = -1; if (calm) t = .001; wake(); }
 const remember = () => from && sessionStorage.setItem('goreView', JSON.stringify({ ...from.cam, z: from.Z, k: inside.k, name: inside.name }));
-function arrived() { focusOn(null); night = 0; for (const s of starts) s.glow = 0; if (inside.tunnel) { remember(); location.href = encodeURI(inside.tunnel); } else { sheet.querySelector('.text').scrollTop = 0; sheet.style.willChange = 'auto'; requestAnimationFrame(() => requestAnimationFrame(() => { sheet.style.willChange = ''; })); } }
+function arrived() { focusOn(null); night = 0; for (const s of starts) s.glow = 0; remember(); location.href = startUrl(inside); }
 function outside() { Z = gz = from.Z; Object.assign(cam, from.cam); Object.assign(goal, cam); inside = from = null; sheet.style.visibility = 'hidden'; document.body.className = 'browsing'; }
 
 function frame(now) {

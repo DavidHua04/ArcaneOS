@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1">
+<title>残缺祭品，序列</title>
+<style>
+  @view-transition { navigation: auto; }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { position: fixed; inset: 0; overflow: hidden; background: #071a33; }
+  body { font: 1.15rem/1.75 "Palatino Linotype", Palatino, KaiTi, STKaiti, "Kaiti SC", serif; touch-action: none; }
+  #book, .group { position: absolute; inset: 0; overflow: hidden; }
+  .group { pointer-events: none; }
+  .sheet { position: absolute; inset: 0; will-change: transform; }
+  .sheet canvas { position: absolute; }
+  .text { position: absolute; color: var(--ink); overflow: auto; scrollbar-width: none; pointer-events: auto; touch-action: pan-y; padding-bottom: 2.5rem; mask-image: linear-gradient(#000 calc(100% - 2.5rem), transparent); }
+  .seq { font-size: 1.15rem; }
+  h1, h2 { font-weight: 400; line-height: 1.2; }
+  h1 { font-size: clamp(3rem, 6.4vw, 6rem); margin: .1em 0 0 -.03em; filter: url(#ink); }
+  .en { font-style: italic; font-size: 1.3rem; margin-top: .3rem; }
+  h2 { font-size: 1.65rem; margin: 1.5rem 0 .3rem; filter: url(#ink); }
+  .text p + p { margin-top: .35rem; }
+  ol { padding-left: 1.4em; margin-top: .5rem; font-size: 1.05rem; line-height: 1.6; }
+  button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+  button:focus-visible { outline: 2px solid currentColor; outline-offset: 5px; }
+  .hole { position: absolute; border-radius: 50%; pointer-events: auto; }
+  .name { position: absolute; color: var(--ink); white-space: nowrap; pointer-events: auto; font-size: 1.6rem; line-height: 1.2; transform: translate(-50%, 0) rotate(-2deg); }
+  .name small { display: block; font-size: 1.05rem; }
+  .name:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .25em; }
+  #map { position: absolute; z-index: 50; left: clamp(1.25rem, 5vw, 5rem); bottom: 1.5rem; width: 19rem; height: 4.5rem; color: #1b2438; transition: color .4s; }
+  #map.dark { color: #e4ecef; }
+  #map svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  #map path { fill: none; stroke: currentColor; stroke-width: 1.2; }
+  #map button { position: absolute; width: 24px; height: 24px; margin: -12px; }
+  #map button::before { content: ""; position: absolute; inset: 8px; border-radius: 50%; background: currentColor; }
+  #map button[aria-current]::before { inset: 3px; background: none; border: 2px solid currentColor; }
+  .name.side { font-size: 1.35rem; }
+  .text a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: .25em; }
+  .text .about { margin-top: 2rem; }
+  .text blockquote { margin-top: .6rem; }
+  .text ul { padding-left: 1.4em; margin-top: .5rem; }
+  h1 .redacted { font-size: .6em; white-space: nowrap; text-decoration: none; }
+  h1 .redacted i { width: 1.6em; }
+  .redacted i { display: inline-block; width: 7rem; height: 1em; margin-right: .6rem; background: currentColor; vertical-align: -.12em; }
+  #map .blank::before { background: none; border: 1px solid currentColor; }
+  #map .heart::before { background: #e2b04a; inset: 5px; }
+  #out { position: absolute; left: calc(100% + 1.4rem); top: 50%; transform: translateY(-50%); white-space: nowrap; font-size: 1.1rem; color: inherit; text-decoration: none; }
+  #out:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .25em; }
+  #hint { position: absolute; left: 0; bottom: 100%; font-size: 1.05rem; white-space: nowrap; }
+  @media (orientation: portrait) {
+    body { font-size: 1.05rem; line-height: 1.6; }
+    h1 { font-size: 3rem; }
+    h2 { font-size: 1.35rem; margin-top: .8rem; }
+    #map { bottom: .9rem; height: 3.2rem; width: 14.5rem; }
+  }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="ink"><feTurbulence type="fractalNoise" baseFrequency=".06" numOctaves="3" seed="4"/><feDisplacementMap in="SourceGraphic" scale="3.2"/></filter></svg>
+<main id="book"></main>
+<nav id="map" aria-label="所在的位置"><p id="hint"></p><a id="out" href="../index.html#%E6%AE%8B%E7%BC%BA%E7%A5%AD%E5%93%81">回到球面</a></nav>
+<script id="data" type="application/json">{"name":"残缺祭品","seed":5928,"nodes":[{"n":9,"title":"残缺祭品","where":"序列9","html":"\u003cp class=\"seq\">序列9\u003c/p>\u003ch1>残缺祭品\u003c/h1>\u003ch2>残障\u003c/h2>\u003cp>在神秘学意义上永远失去一部分肢体或能力，并换取其他能力的增强\u003c/p>\n\u003col>\u003cli>永远失明，换取灵感和听觉大幅增强\u003c/li>\u003cli>永远失去直觉，换取身体素质大幅增强\u003c/li>\u003c/ol>\u003cdiv class=\"about\">\u003ch2>机械崇拜\u003c/h2>\u003cp>核心概念：机械、义体\u003c/p>\u003c/div>"},{"n":8,"title":"义体佩戴者","where":"序列8","html":"\u003cp class=\"seq\">序列8\u003c/p>\u003ch1>义体佩戴者\u003c/h1>\u003ch2>义体\u003c/h2>\u003cp>将义体（生物义体，机械义体等）视为自身身体的一部分，并增强其效果\u003c/p>"},{"n":7,"title":"赛博格","where":"序列7","html":"\u003cp class=\"seq\">序列7\u003c/p>\u003ch1>赛博格\u003c/h1>\u003ch2>义体强化\u003c/h2>\u003cp>给予自身义体强化，放大其优点\u003c/p>\u003ch2>义体维修\u003c/h2>\u003cp>吸纳周围物质，修复自身义体\u003c/p>"},{"n":6,"title":"缺陷者","where":"序列6","html":"\u003cp class=\"seq\">序列6\u003c/p>\u003ch1>缺陷者\u003c/h1>\u003ch2>缺陷\u003c/h2>\u003cp>将自身的缺陷共享给其他人。\u003c/p>"},{"n":5,"title":"都市黑客","where":"序列5","html":"\u003cp class=\"seq\">序列5\u003c/p>\u003ch1>都市黑客\u003c/h1>\u003ch2>赛博替命术\u003c/h2>\u003cp>将自身所受到的伤害诅咒负面影响等转移到自身义体上（序列6后可转移到其他机械上）\u003c/p>\u003ch2>入侵\u003c/h2>\u003cp>可以以个人意识连接上周围机械并一定程度控制它们\u003c/p>"},{"n":4,"title":"赛博使徒","where":"序列4","html":"\u003cp class=\"seq\">序列4\u003c/p>\u003ch1>赛博使徒\u003c/h1>\u003ch2>机械传教\u003c/h2>\u003cp>将周围物品强制转换为机械并纳入自身掌控\u003c/p>"},{"n":3,"title":"机械主祭","where":"序列3","html":"\u003cp class=\"seq\">序列3\u003c/p>\u003ch1>机械主祭\u003c/h1>\u003ch2>启灵\u003c/h2>\u003cp>启迪机械，使其诞生灵智，并可成长\u003c/p>\n\u003cp>被启迪过的机械视为自身的附属，可以随时对其使用赛博替命术或者义体维修等能力\u003c/p>"},{"n":2,"title":"械仪执行官","where":"序列2","html":"\u003cp class=\"seq\">序列2\u003c/p>\u003ch1>械仪执行官\u003c/h1>\u003ch2>机械排他\u003c/h2>\u003cp>消除周围除了机械以外的神秘力量\u003c/p>"},{"n":1,"title":"高维戴森环","where":"序列1","html":"\u003cp class=\"seq\">序列1\u003c/p>\u003ch1>高维戴森环\u003c/h1>\u003ch2>机械封闭\u003c/h2>\u003cp>选取一定时空范围，将其封闭成一个机械空间，任何进入这个空间的物体的神秘都会被不断吸收，被逐渐机械化，并且受到压制无法使用非机械的能力。\u003c/p>"},{"n":0,"title":"机械造物主","where":"序列0","gold":true,"html":"\u003cp class=\"seq\">序列0\u003c/p>\u003ch1>机械造物主\u003c/h1>\u003ch2>机械创世纪\u003c/h2>\u003cp>制造奇点，引发机械大爆炸，创造一个完全由机械构成的宇宙。\u003c/p>\u003cdiv class=\"about\">\u003ch2>附近的路\u003c/h2>\u003cp>\u003ca href=\"%E9%94%BB%E4%BD%93%E8%80%85.html#%E4%BD%93%E9%AD%84\">体魄\u003c/a>、\u003ca href=\"%E9%94%BB%E4%BD%93%E8%80%85.html#%E6%A2%B0%E6%AD%A6%E8%80%85\">械武者\u003c/a>、\u003ca href=\"%E6%BA%BA%E5%B0%B8.html#%E5%86%A5%E6%B5%B7\">冥海\u003c/a>、\u003ca href=\"%E9%99%8D%E7%81%B5%E5%B7%AB%E5%A6%96.html#%E9%99%8D%E7%81%B5%E5%B7%AB%E5%A6%96\">降灵巫妖\u003c/a>、\u003ca href=\"%E8%88%9E%E8%80%85.html#%E8%99%9A%E7%A9%BA\">虚空\u003c/a>、\u003ca href=\"%E5%AE%9E%E4%BE%8B%E5%AD%A6%E5%BE%92.html#%E9%9D%A2%E5%90%91%E5%AF%B9%E8%B1%A1\">面向对象\u003c/a>\u003c/p>\u003c/div>"}],"roads":[{"name":"机械崇拜","path":[0,1,2,3,4,5,6,7,8,9]}]}</script>
+<script src="../../brush.js"></script>
+<script src="../motifs.js"></script>
+<script src="../plates.js"></script>
+<script src="../sheet.js"></script>
+<script src="../tunnel.js"></script>
+</body>
+</html>

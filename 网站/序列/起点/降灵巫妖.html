@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1">
+<title>降灵巫妖，序列</title>
+<style>
+  @view-transition { navigation: auto; }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { position: fixed; inset: 0; overflow: hidden; background: #071a33; }
+  body { font: 1.15rem/1.75 "Palatino Linotype", Palatino, KaiTi, STKaiti, "Kaiti SC", serif; touch-action: none; }
+  #book, .group { position: absolute; inset: 0; overflow: hidden; }
+  .group { pointer-events: none; }
+  .sheet { position: absolute; inset: 0; will-change: transform; }
+  .sheet canvas { position: absolute; }
+  .text { position: absolute; color: var(--ink); overflow: auto; scrollbar-width: none; pointer-events: auto; touch-action: pan-y; padding-bottom: 2.5rem; mask-image: linear-gradient(#000 calc(100% - 2.5rem), transparent); }
+  .seq { font-size: 1.15rem; }
+  h1, h2 { font-weight: 400; line-height: 1.2; }
+  h1 { font-size: clamp(3rem, 6.4vw, 6rem); margin: .1em 0 0 -.03em; filter: url(#ink); }
+  .en { font-style: italic; font-size: 1.3rem; margin-top: .3rem; }
+  h2 { font-size: 1.65rem; margin: 1.5rem 0 .3rem; filter: url(#ink); }
+  .text p + p { margin-top: .35rem; }
+  ol { padding-left: 1.4em; margin-top: .5rem; font-size: 1.05rem; line-height: 1.6; }
+  button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+  button:focus-visible { outline: 2px solid currentColor; outline-offset: 5px; }
+  .hole { position: absolute; border-radius: 50%; pointer-events: auto; }
+  .name { position: absolute; color: var(--ink); white-space: nowrap; pointer-events: auto; font-size: 1.6rem; line-height: 1.2; transform: translate(-50%, 0) rotate(-2deg); }
+  .name small { display: block; font-size: 1.05rem; }
+  .name:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .25em; }
+  #map { position: absolute; z-index: 50; left: clamp(1.25rem, 5vw, 5rem); bottom: 1.5rem; width: 19rem; height: 4.5rem; color: #1b2438; transition: color .4s; }
+  #map.dark { color: #e4ecef; }
+  #map svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  #map path { fill: none; stroke: currentColor; stroke-width: 1.2; }
+  #map button { position: absolute; width: 24px; height: 24px; margin: -12px; }
+  #map button::before { content: ""; position: absolute; inset: 8px; border-radius: 50%; background: currentColor; }
+  #map button[aria-current]::before { inset: 3px; background: none; border: 2px solid currentColor; }
+  .name.side { font-size: 1.35rem; }
+  .text a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: .25em; }
+  .text .about { margin-top: 2rem; }
+  .text blockquote { margin-top: .6rem; }
+  .text ul { padding-left: 1.4em; margin-top: .5rem; }
+  h1 .redacted { font-size: .6em; white-space: nowrap; text-decoration: none; }
+  h1 .redacted i { width: 1.6em; }
+  .redacted i { display: inline-block; width: 7rem; height: 1em; margin-right: .6rem; background: currentColor; vertical-align: -.12em; }
+  #map .blank::before { background: none; border: 1px solid currentColor; }
+  #map .heart::before { background: #e2b04a; inset: 5px; }
+  #out { position: absolute; left: calc(100% + 1.4rem); top: 50%; transform: translateY(-50%); white-space: nowrap; font-size: 1.1rem; color: inherit; text-decoration: none; }
+  #out:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .25em; }
+  #hint { position: absolute; left: 0; bottom: 100%; font-size: 1.05rem; white-space: nowrap; }
+  @media (orientation: portrait) {
+    body { font-size: 1.05rem; line-height: 1.6; }
+    h1 { font-size: 3rem; }
+    h2 { font-size: 1.35rem; margin-top: .8rem; }
+    #map { bottom: .9rem; height: 3.2rem; width: 14.5rem; }
+  }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="ink"><feTurbulence type="fractalNoise" baseFrequency=".06" numOctaves="3" seed="4"/><feDisplacementMap in="SourceGraphic" scale="3.2"/></filter></svg>
+<main id="book"></main>
+<nav id="map" aria-label="所在的位置"><p id="hint"></p><a id="out" href="../index.html#%E9%99%8D%E7%81%B5%E5%B7%AB%E5%A6%96">回到球面</a></nav>
+<script id="data" type="application/json">{"name":"降灵巫妖","seed":3655,"nodes":[{"n":9,"title":"降灵巫妖","where":"序列9","html":"\u003cp class=\"seq\">序列9\u003c/p>\u003ch1>降灵巫妖\u003c/h1>\u003ch2>灵视\u003c/h2>\u003cp>灵感大幅提升，可以看到常人看不到的东西，比如灵体、能量流动、某些信息等。\u003c/p>\u003cdiv class=\"about\">\u003ch2>降灵巫妖\u003c/h2>\u003cp>核心概念：亡灵、诅咒\u003c/p>\u003c/div>"},{"n":8,"title":"骷髅/亡灵","where":"序列8","html":"\u003cp class=\"seq\">序列8\u003c/p>\u003ch1>骷髅/亡灵\u003c/h1>\u003ch2>骷髅骨架\u003c/h2>\u003cp>失去肉体，只剩下骷髅骨架与灵魂之火；骨架具有较高的抗性和耐久度；可以通过不断地重组骨架来修复伤害；可以通过重组骨架来改变外形；不需要呼吸、饮食、睡眠等生理活动；不受疾病、毒素等影响；不受衰老影响；不受缺水缺氧等环境因素影响。\u003c/p>"},{"n":7,"title":"降灵学徒","where":"序列7","html":"\u003cp class=\"seq\">序列7\u003c/p>\u003ch1>降灵学徒\u003c/h1>\u003ch2>降灵术\u003c/h2>\u003cp>获得降灵术，可以通过血肉，骨头，灵魂等材料制造亡灵来为自己服务，亡灵的能力和数量随序列提升而提升。\u003c/p>"},{"n":6,"title":"咒灵","where":"序列6","html":"\u003cp class=\"seq\">序列6\u003c/p>\u003ch1>咒灵\u003c/h1>\u003ch2>诅咒学\u003c/h2>\u003cp>强化诅咒类型法术。\u003c/p>"},{"n":5,"title":"瘟疫使者","where":"序列5","html":"\u003cp class=\"seq\">序列5\u003c/p>\u003ch1>瘟疫使者\u003c/h1>\u003ch2>传播瘟疫\u003c/h2>\u003cp>制造神秘学上的瘟疫，可以通过接触传播给他人。\u003c/p>\n\u003cp>借助瘟疫作为媒介可以远距离施法释放诅咒，并通过瘟疫的传播连锁传播诅咒。\u003c/p>"},{"n":4,"gap":true,"title":"","where":"序列4至序列0","html":"\u003cp class=\"seq\">序列4至序列0\u003c/p>\u003ch1>\u003ca class=\"redacted\" href=\"../%E6%95%B0%E6%8D%AE%E5%88%A0%E9%99%A4.html\" aria-label=\"尚未编写\">\u003ci>\u003c/i>[数据删除]\u003c/a>\u003c/h1>\u003cdiv class=\"about\">\u003ch2>附近的路\u003c/h2>\u003cp>\u003ca href=\"%E5%8F%AF%E6%86%8E%E4%B9%8B%E4%BA%BA.html#%E6%80%AA%E8%B0%88\">怪谈\u003c/a>、\u003ca href=\"%E6%BA%BA%E5%B0%B8.html#%E5%86%A5%E6%B5%B7\">冥海\u003c/a>、\u003ca href=\"%E9%A5%95%E5%AE%A2.html#%E7%A7%98%E5%AE%B4\">秘宴\u003c/a>、\u003ca href=\"%E5%96%84%E4%BA%BA.html#%E5%96%84%E4%BA%BA\">善人\u003c/a>、\u003ca href=\"%E5%A4%9A%E7%9C%A0%E6%82%A3%E8%80%85.html#%E6%A2%A6%E5%AE%BF\">梦宿\u003c/a>、\u003ca href=\"%E8%AE%A1%E7%AE%97%E5%99%A8.html#%E8%99%9A%E6%8B%9F%E6%9C%AF%E5%A3%AB\">虚拟术士\u003c/a>\u003c/p>\u003c/div>"}],"roads":[{"name":"降灵巫妖","path":[0,1,2,3,4,5]}]}</script>
+<script src="../../brush.js"></script>
+<script src="../motifs.js"></script>
+<script src="../plates.js"></script>
+<script src="../sheet.js"></script>
+<script src="../tunnel.js"></script>
+</body>
+</html>

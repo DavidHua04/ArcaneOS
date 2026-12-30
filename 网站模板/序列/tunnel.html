@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1">
-<title>君主与统帅，序列</title>
+<title>/*TITLE*/</title>
 <style>
   @view-transition { navigation: auto; }
   * { box-sizing: border-box; margin: 0; }
@@ -34,6 +34,15 @@
   #map button { position: absolute; width: 24px; height: 24px; margin: -12px; }
   #map button::before { content: ""; position: absolute; inset: 8px; border-radius: 50%; background: currentColor; }
   #map button[aria-current]::before { inset: 3px; background: none; border: 2px solid currentColor; }
+  .name.side { font-size: 1.35rem; }
+  .text a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: .25em; }
+  .text .about { margin-top: 2rem; }
+  .text blockquote { margin-top: .6rem; }
+  .text ul { padding-left: 1.4em; margin-top: .5rem; }
+  h1 .redacted { font-size: .6em; white-space: nowrap; text-decoration: none; }
+  h1 .redacted i { width: 1.6em; }
+  .redacted i { display: inline-block; width: 7rem; height: 1em; margin-right: .6rem; background: currentColor; vertical-align: -.12em; }
+  #map .blank::before { background: none; border: 1px solid currentColor; }
   #map .heart::before { background: #e2b04a; inset: 5px; }
   #out { position: absolute; left: calc(100% + 1.4rem); top: 50%; transform: translateY(-50%); white-space: nowrap; font-size: 1.1rem; color: inherit; text-decoration: none; }
   #out:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .25em; }
@@ -48,10 +57,13 @@
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="ink"><feTurbulence type="fractalNoise" baseFrequency=".06" numOctaves="3" seed="4"/><feDisplacementMap in="SourceGraphic" scale="3.2"/></filter></svg>
-<main id="book"><div class="group" id="g君主"></div><div class="group" id="g统帅"></div><div class="group" id="g"></div></main>
-<nav id="map" aria-label="所在的位置"><p id="hint"></p><a id="out" href="index.html#上司">回到球面</a></nav>
+<main id="book"></main>
+<nav id="map" aria-label="所在的位置"><p id="hint"></p><a id="out" href="../index.html#/*BACK*/">回到球面</a></nav>
 <script id="data" type="application/json">/*DATA*/</script>
-<script src="../brush.js"></script>
-<script src="tunnel.js"></script>
+<script src="../../brush.js"></script>
+<script src="../motifs.js"></script>
+<script src="../plates.js"></script>
+/*LORD*/<script src="../sheet.js"></script>
+<script src="../tunnel.js"></script>
 </body>
 </html>

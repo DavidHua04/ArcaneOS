@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1">
+<title>实例学徒，序列</title>
+<style>
+  @view-transition { navigation: auto; }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { position: fixed; inset: 0; overflow: hidden; background: #071a33; }
+  body { font: 1.15rem/1.75 "Palatino Linotype", Palatino, KaiTi, STKaiti, "Kaiti SC", serif; touch-action: none; }
+  #book, .group { position: absolute; inset: 0; overflow: hidden; }
+  .group { pointer-events: none; }
+  .sheet { position: absolute; inset: 0; will-change: transform; }
+  .sheet canvas { position: absolute; }
+  .text { position: absolute; color: var(--ink); overflow: auto; scrollbar-width: none; pointer-events: auto; touch-action: pan-y; padding-bottom: 2.5rem; mask-image: linear-gradient(#000 calc(100% - 2.5rem), transparent); }
+  .seq { font-size: 1.15rem; }
+  h1, h2 { font-weight: 400; line-height: 1.2; }
+  h1 { font-size: clamp(3rem, 6.4vw, 6rem); margin: .1em 0 0 -.03em; filter: url(#ink); }
+  .en { font-style: italic; font-size: 1.3rem; margin-top: .3rem; }
+  h2 { font-size: 1.65rem; margin: 1.5rem 0 .3rem; filter: url(#ink); }
+  .text p + p { margin-top: .35rem; }
+  ol { padding-left: 1.4em; margin-top: .5rem; font-size: 1.05rem; line-height: 1.6; }
+  button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+  button:focus-visible { outline: 2px solid currentColor; outline-offset: 5px; }
+  .hole { position: absolute; border-radius: 50%; pointer-events: auto; }
+  .name { position: absolute; color: var(--ink); white-space: nowrap; pointer-events: auto; font-size: 1.6rem; line-height: 1.2; transform: translate(-50%, 0) rotate(-2deg); }
+  .name small { display: block; font-size: 1.05rem; }
+  .name:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .25em; }
+  #map { position: absolute; z-index: 50; left: clamp(1.25rem, 5vw, 5rem); bottom: 1.5rem; width: 19rem; height: 4.5rem; color: #1b2438; transition: color .4s; }
+  #map.dark { color: #e4ecef; }
+  #map svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  #map path { fill: none; stroke: currentColor; stroke-width: 1.2; }
+  #map button { position: absolute; width: 24px; height: 24px; margin: -12px; }
+  #map button::before { content: ""; position: absolute; inset: 8px; border-radius: 50%; background: currentColor; }
+  #map button[aria-current]::before { inset: 3px; background: none; border: 2px solid currentColor; }
+  .name.side { font-size: 1.35rem; }
+  .text a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: .25em; }
+  .text .about { margin-top: 2rem; }
+  .text blockquote { margin-top: .6rem; }
+  .text ul { padding-left: 1.4em; margin-top: .5rem; }
+  h1 .redacted { font-size: .6em; white-space: nowrap; text-decoration: none; }
+  h1 .redacted i { width: 1.6em; }
+  .redacted i { display: inline-block; width: 7rem; height: 1em; margin-right: .6rem; background: currentColor; vertical-align: -.12em; }
+  #map .blank::before { background: none; border: 1px solid currentColor; }
+  #map .heart::before { background: #e2b04a; inset: 5px; }
+  #out { position: absolute; left: calc(100% + 1.4rem); top: 50%; transform: translateY(-50%); white-space: nowrap; font-size: 1.1rem; color: inherit; text-decoration: none; }
+  #out:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .25em; }
+  #hint { position: absolute; left: 0; bottom: 100%; font-size: 1.05rem; white-space: nowrap; }
+  @media (orientation: portrait) {
+    body { font-size: 1.05rem; line-height: 1.6; }
+    h1 { font-size: 3rem; }
+    h2 { font-size: 1.35rem; margin-top: .8rem; }
+    #map { bottom: .9rem; height: 3.2rem; width: 14.5rem; }
+  }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="ink"><feTurbulence type="fractalNoise" baseFrequency=".06" numOctaves="3" seed="4"/><feDisplacementMap in="SourceGraphic" scale="3.2"/></filter></svg>
+<main id="book"></main>
+<nav id="map" aria-label="所在的位置"><p id="hint"></p><a id="out" href="../index.html#%E5%AE%9E%E4%BE%8B%E5%AD%A6%E5%BE%92">回到球面</a></nav>
+<script id="data" type="application/json">{"name":"实例学徒","seed":7577,"nodes":[{"n":9,"title":"实例学徒","where":"序列9","html":"\u003cp class=\"seq\">序列9\u003c/p>\u003ch1>实例学徒\u003c/h1>\u003cp class=\"en\" lang=\"en\">Instance Apprentice\u003c/p>\u003ch2>属性窥视\u003c/h2>\u003cp>代价：精神污染\u003c/p>\u003cp>能通过感知获得物体的基础属性信息，可获取信息范围取决于序列者可理解范围。\u003c/p>\n\u003cp>(存在被误导的可能，并且获得的信息量取决于双方能力差。)\u003c/p>\n\u003cp>过度观察有可能获得超出序列者理解范畴的信息，从而导致疯狂。\u003c/p>\u003ch2>对象感知\u003c/h2>\u003cp>代价：精神污染\u003c/p>\u003cp>能通过感知获得物体的基础「类」标签信息以及其基础属性，标签取决于序列者可理解范围。\u003c/p>\n\u003cp>(存在被误导的可能，并且获得的信息量取决于双方能力差。)\u003c/p>\n\u003cp>过度观察有可能获得超出序列者理解范畴的信息，从而导致疯狂。\u003c/p>\n\u003col>\u003cli>感知一杯下了毒的酒，可能看见[毒素], [酒]等，并通过类型帮助自己决策。\u003c/li>\u003c/ol>\u003cdiv class=\"about\">\u003ch2>面向对象\u003c/h2>\u003cp>核心概念：对象、计算、信息\u003c/p>\u003cp>一切皆对象，万物可重构。\u003c/p>\u003cp>这是一条将编程哲学升华为神性的序列，序列者既是代码的书写者，也是被书写的对象。低序列时如同谨慎的开发者，高序列时则成为肆意重构规则的“终极开发者”。然而，越是深入序列，越可能陷入“过度设计”的疯狂，最终将自己迭代为一团无法维护的混乱代码山。\u003c/p>\u003c/div>"},{"n":8,"title":"封装者","where":"序列8","html":"\u003cp class=\"seq\">序列8\u003c/p>\u003ch1>封装者\u003c/h1>\u003cp class=\"en\" lang=\"en\">Encapsulator\u003c/p>\u003ch2>信息黑箱\u003c/h2>\u003cp>将一件物品的关键属性设为private，他人无法直接观测\u003c/p>\n\u003col>\u003cli>将自己伤口设为private，隐藏伤口类型，流血量等\u003c/li>\u003c/ol>\u003ch2>方法绑定\u003c/h2>\u003cp>为自己的物品绑定一个简单动作，从而在满足触发条件时自动触发\u003c/p>\n\u003col>\u003cli>为翻盖式打火机绑定[开盖→点火]，从而每次翻盖就自动点火。\u003c/li>\u003c/ol>"},{"n":7,"title":"继承祭司","where":"序列7","html":"\u003cp class=\"seq\">序列7\u003c/p>\u003ch1>继承祭司\u003c/h1>\u003cp class=\"en\" lang=\"en\">Inheritance Priest\u003c/p>\u003ch2>类继承\u003c/h2>\u003cp>代价：存在污染\u003c/p>\u003cp>指定一个曾经感知过基础「类」标签的父类，强行继承其方法。同一时间只可指定一个父类。\u003c/p>\n\u003cp>（根据双方位阶差异以及继承的方法的数量决定此能力对自身的负荷）\u003c/p>\n\u003cp>每次继承后需要重新锚定自己的存在，不然可能积累存在污染并将父类的冗余代码保留。\u003c/p>\n\u003cp>冗余代码会影响序列者存在的独立性，并造成一系列潜在风险。\u003c/p>\n\u003col>\u003cli>指定一个其他序列的某一序列作为父类，调用其超凡能力\u003c/li>\u003c/ol>"},{"n":6,"title":"多态领主","where":"序列6","html":"\u003cp class=\"seq\">序列6\u003c/p>\u003ch1>多态领主\u003c/h1>\u003cp class=\"en\" lang=\"en\">Polymorphic Lord\u003c/p>\u003ch2>接口具现\u003c/h2>\u003cp>代价：存在污染、接口限制\u003c/p>\u003cp>声明一个接口。在未来，可以指定某个implement此接口的子类并获得其对应的函数。\u003c/p>\n\u003cp>（根据选择的子类以及继承的方法的数量决定此能力对自身的负荷）\u003c/p>\n\u003cp>和类继承相比，接口更加灵活，并能随时切换子类转换自己形态以及可用的能力。\u003c/p>\n\u003cp>每次使用后需要重新锚定自己的存在，不然可能积累存在污染并将冗余代码保留。\u003c/p>\n\u003cp>冗余代码会造成一系列潜在风险，并阻止序列者删去用好了的接口并创建新的接口，从而限制序列者只能执行现有接口中的行为。\u003c/p>\n\u003col>\u003cli>声明一个「可飞行」接口，然后随意变形为各类可飞行的事物。\u003c/li>\u003cli>声明一个「超凡者」接口，然后不断切换不同序列，从而使用所有感知过的序列的能力。\u003cbr>（高负荷，高存在污染）\u003c/li>\u003c/ol>"},{"n":5,"gap":true,"title":"","where":"序列5至序列0","html":"\u003cp class=\"seq\">序列5至序列0\u003c/p>\u003ch1>\u003ca class=\"redacted\" href=\"../%E6%95%B0%E6%8D%AE%E5%88%A0%E9%99%A4.html\" aria-label=\"尚未编写\">\u003ci>\u003c/i>[数据删除]\u003c/a>\u003c/h1>\u003cdiv class=\"about\">\u003ch2>附近的路\u003c/h2>\u003cp>\u003ca href=\"Tier%201.html#%E7%8E%A9%E5%AE%B6\">玩家\u003c/a>、\u003ca href=\"%E9%80%BB%E8%BE%91%E5%AD%A6%E5%BE%92.html#%E5%AE%8C%E7%BE%8E%E8%80%85\">完美者\u003c/a>、\u003ca href=\"%E9%80%BB%E8%BE%91%E5%AD%A6%E5%BE%92.html#%E6%82%96%E8%AE%BA\">悖论\u003c/a>、\u003ca href=\"%E8%AE%A1%E7%AE%97%E5%99%A8.html#%E8%99%9A%E6%8B%9F%E6%9C%AF%E5%A3%AB\">虚拟术士\u003c/a>、\u003ca href=\"%E6%8B%BE%E7%8F%8D%E8%80%85.html#%E6%94%B6%E8%97%8F%E5%AE%B6\">收藏家\u003c/a>、\u003ca href=\"D%E7%BA%A7%E4%BA%BA%E5%91%98.html#%E6%94%B6%E5%AE%B9%E8%80%85\">收容者\u003c/a>\u003c/p>\u003c/div>"}],"roads":[{"name":"面向对象","path":[0,1,2,3,4]}]}</script>
+<script src="../../brush.js"></script>
+<script src="../motifs.js"></script>
+<script src="../plates.js"></script>
+<script src="../sheet.js"></script>
+<script src="../tunnel.js"></script>
+</body>
+</html>

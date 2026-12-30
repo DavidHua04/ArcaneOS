@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1">
+<title>饕客，序列</title>
+<style>
+  @view-transition { navigation: auto; }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { position: fixed; inset: 0; overflow: hidden; background: #071a33; }
+  body { font: 1.15rem/1.75 "Palatino Linotype", Palatino, KaiTi, STKaiti, "Kaiti SC", serif; touch-action: none; }
+  #book, .group { position: absolute; inset: 0; overflow: hidden; }
+  .group { pointer-events: none; }
+  .sheet { position: absolute; inset: 0; will-change: transform; }
+  .sheet canvas { position: absolute; }
+  .text { position: absolute; color: var(--ink); overflow: auto; scrollbar-width: none; pointer-events: auto; touch-action: pan-y; padding-bottom: 2.5rem; mask-image: linear-gradient(#000 calc(100% - 2.5rem), transparent); }
+  .seq { font-size: 1.15rem; }
+  h1, h2 { font-weight: 400; line-height: 1.2; }
+  h1 { font-size: clamp(3rem, 6.4vw, 6rem); margin: .1em 0 0 -.03em; filter: url(#ink); }
+  .en { font-style: italic; font-size: 1.3rem; margin-top: .3rem; }
+  h2 { font-size: 1.65rem; margin: 1.5rem 0 .3rem; filter: url(#ink); }
+  .text p + p { margin-top: .35rem; }
+  ol { padding-left: 1.4em; margin-top: .5rem; font-size: 1.05rem; line-height: 1.6; }
+  button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+  button:focus-visible { outline: 2px solid currentColor; outline-offset: 5px; }
+  .hole { position: absolute; border-radius: 50%; pointer-events: auto; }
+  .name { position: absolute; color: var(--ink); white-space: nowrap; pointer-events: auto; font-size: 1.6rem; line-height: 1.2; transform: translate(-50%, 0) rotate(-2deg); }
+  .name small { display: block; font-size: 1.05rem; }
+  .name:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .25em; }
+  #map { position: absolute; z-index: 50; left: clamp(1.25rem, 5vw, 5rem); bottom: 1.5rem; width: 19rem; height: 4.5rem; color: #1b2438; transition: color .4s; }
+  #map.dark { color: #e4ecef; }
+  #map svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  #map path { fill: none; stroke: currentColor; stroke-width: 1.2; }
+  #map button { position: absolute; width: 24px; height: 24px; margin: -12px; }
+  #map button::before { content: ""; position: absolute; inset: 8px; border-radius: 50%; background: currentColor; }
+  #map button[aria-current]::before { inset: 3px; background: none; border: 2px solid currentColor; }
+  .name.side { font-size: 1.35rem; }
+  .text a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: .25em; }
+  .text .about { margin-top: 2rem; }
+  .text blockquote { margin-top: .6rem; }
+  .text ul { padding-left: 1.4em; margin-top: .5rem; }
+  h1 .redacted { font-size: .6em; white-space: nowrap; text-decoration: none; }
+  h1 .redacted i { width: 1.6em; }
+  .redacted i { display: inline-block; width: 7rem; height: 1em; margin-right: .6rem; background: currentColor; vertical-align: -.12em; }
+  #map .blank::before { background: none; border: 1px solid currentColor; }
+  #map .heart::before { background: #e2b04a; inset: 5px; }
+  #out { position: absolute; left: calc(100% + 1.4rem); top: 50%; transform: translateY(-50%); white-space: nowrap; font-size: 1.1rem; color: inherit; text-decoration: none; }
+  #out:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .25em; }
+  #hint { position: absolute; left: 0; bottom: 100%; font-size: 1.05rem; white-space: nowrap; }
+  @media (orientation: portrait) {
+    body { font-size: 1.05rem; line-height: 1.6; }
+    h1 { font-size: 3rem; }
+    h2 { font-size: 1.35rem; margin-top: .8rem; }
+    #map { bottom: .9rem; height: 3.2rem; width: 14.5rem; }
+  }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="ink"><feTurbulence type="fractalNoise" baseFrequency=".06" numOctaves="3" seed="4"/><feDisplacementMap in="SourceGraphic" scale="3.2"/></filter></svg>
+<main id="book"></main>
+<nav id="map" aria-label="所在的位置"><p id="hint"></p><a id="out" href="../index.html#%E9%A5%95%E5%AE%A2">回到球面</a></nav>
+<script id="data" type="application/json">{"name":"饕客","seed":3559,"nodes":[{"n":9,"title":"饕客","where":"序列9","html":"\u003cp class=\"seq\">序列9\u003c/p>\u003ch1>饕客\u003c/h1>\u003cp class=\"en\" lang=\"en\">Glutton\u003c/p>\u003ch2>暴食\u003c/h2>\u003cp>代价：过食\u003c/p>\u003cp>消化能力加强，一定程度上可以消化任何有机物（包括腐肉、毒物）为能量。\u003c/p>\n\u003cp>通过进食可以快速恢复伤势。\u003c/p>\n\u003cp>能力者无法感受到饱腹感，短时间内过度进食可能导致胃病肥胖等。\u003c/p>\u003cdiv class=\"about\">\u003ch2>秘宴\u003c/h2>\u003cp>核心概念：进食、吞噬\u003c/p>\u003cp>万物皆食粮，众生皆祭品\u003c/p>\u003cp>这条序列以“吞噬”为核心，从掠夺物质逐步升华为分食概念、存在与规则。序列者既是饕餮的化身，也是宴席的主宰，最终成为凌驾于一切之上的“终焉食客”。能力围绕吞噬、转化、支配展开，代价则是逐渐失去人性，沦为饥饿的奴隶，直至自身化为吞噬一切的苍白巨口。\u003c/p>\u003c/div>"},{"n":8,"title":"美食家","where":"序列8","html":"\u003cp class=\"seq\">序列8\u003c/p>\u003ch1>美食家\u003c/h1>\u003cp class=\"en\" lang=\"en\">Epicure\u003c/p>\u003ch2>盛宴\u003c/h2>\u003cp>通过进食可以从神秘学上掠夺精华，加强自身体魄抗性等。\u003c/p>\u003ch2>食感\u003c/h2>\u003cp>可以事物是否可以被自身食用，并可以感受到食材的价值。\u003c/p>"},{"n":7,"title":"饕餮","where":"序列7","html":"\u003cp class=\"seq\">序列7\u003c/p>\u003ch1>饕餮\u003c/h1>\u003cp class=\"en\" lang=\"en\">Tao Tie\u003c/p>\u003ch2>虚空胃囊\u003c/h2>\u003cp>胃部形成虚空胃囊，可以无限进食并在之后慢慢消化。\u003c/p>\n\u003cp>可以消化无机物，并转化为自身物质/能量\u003c/p>\n\u003cp>可以张开进食的器官，产生吸引力，吞噬周围物质，加快进食\u003c/p>\u003ch2>体表消化\u003c/h2>\u003cp>可以通过任意部位的肢体消化食物，效率相对较低\u003c/p>"},{"n":6,"title":"焰噬蚀者","where":"序列6","html":"\u003cp class=\"seq\">序列6\u003c/p>\u003ch1>焰噬蚀者\u003c/h1>\u003cp class=\"en\" lang=\"en\">Flame Devourer\u003c/p>\u003ch2>噬能\u003c/h2>\u003cp>可以吞噬，吸收能量，法术等。\u003c/p>\n\u003col>\u003cli>吞噬吸收他人的法术保护自身\u003c/li>\u003cli>吞噬他人作用在自身上的诅咒\u003c/li>\u003c/ol>"},{"n":5,"title":"宴主","where":"序列5","html":"\u003cp class=\"seq\">序列5\u003c/p>\u003ch1>宴主\u003c/h1>\u003cp class=\"en\" lang=\"en\">Feast Master\u003c/p>\u003ch2>秘宴厅\u003c/h2>\u003cp>展开领域，将自身消化万物的范围由进食器官与体表拓展到领域内任意地方。\u003c/p>\n\u003col>\u003cli>通过精神引导，对领域内某区域进行吞食，将对应区域的物质能量转移至虚空胃囊中\u003c/li>\u003cli>将消化作用覆盖整个领域，缓慢消化整个领域内的一切。\u003c/li>\u003c/ol>"},{"n":4,"title":"苍白蝗虫","where":"序列4","html":"\u003cp class=\"seq\">序列4\u003c/p>\u003ch1>苍白蝗虫\u003c/h1>\u003cp class=\"en\" lang=\"en\">Pale locusts\u003c/p>\u003ch2>虚无蝗灾\u003c/h2>\u003cp>释放出苍白的蝗虫代替自身进食，蝗虫吃下食物后会将其直接传输到虚空胃囊之中。\u003c/p>\n\u003cp>蝗虫具有较强的硬度与生命力，拥有能力者一切能力，但强度较低。\u003c/p>\n\u003cp>制造蝗虫需要消耗能量，但可通过向本身高能的事物植入虫卵从而利用其能量孵化蝗虫。\u003c/p>\n\u003cp>蝗虫本身可以产虫卵，并且能力者可虚空传递能量给蝗虫卵使其孵化。\u003c/p>"},{"n":3,"gap":true,"title":"","where":"序列3至序列2","html":"\u003cp class=\"seq\">序列3至序列2\u003c/p>\u003ch1>\u003ca class=\"redacted\" href=\"../%E6%95%B0%E6%8D%AE%E5%88%A0%E9%99%A4.html\" aria-label=\"尚未编写\">\u003ci>\u003c/i>[数据删除]\u003c/a>\u003c/h1>"},{"n":1,"title":"秘宴侍者","where":"序列1","html":"\u003cp class=\"seq\">序列1\u003c/p>\u003ch1>秘宴侍者\u003c/h1>\u003cblockquote>\u003cp>由无数张巨口拼接而成的苍白巨人，每张嘴咀嚼着不同维度的碎片。\u003c/p>\u003c/blockquote>\u003ch2>秘宴宣告\u003c/h2>\u003cp>主动宣告秘宴的开始，在神秘学意义上将某个事物定义为可食用，自身的消化效果对其增强\u003c/p>\u003ch2>定义食谱\u003c/h2>\u003cp>神秘学上定义某个事物/存在的食谱，添加/去除包含的事物，使得其莫名会自发进食被添加入食谱的事物，并无法吸收被移除食谱的事物。\u003c/p>\n\u003col>\u003cli>将灵性移除对方的食谱，使得对方使用能力后无法自发补充灵性\u003c/li>\u003cli>将污染物加入对方食谱，迫使对方自发吸收污染物\u003c/li>\u003c/ol>\u003ch2>秘宴领班\u003c/h2>\u003cp>可以借助苍白蝗虫延申自身领域，可以在自身领域内通过吞食自身瞬移到其他位置\u003c/p>"},{"n":0,"title":"秘宴之主","where":"序列0","gold":true,"html":"\u003cp class=\"seq\">序列0\u003c/p>\u003ch1>秘宴之主\u003c/h1>\u003cp class=\"en\" lang=\"en\">Lord of Secret Feast\u003c/p>\u003cblockquote>\u003cp>一张覆盖星河的苍白餐桌，中央摆放着吞噬万物的无底餐盘，刀叉由因果与时间锻造。\u003c/p>\u003c/blockquote>\u003ch2>终焉圣餐\u003c/h2>\u003cp>将世间一切存在事物视为菜肴，永恒不停歇的餐食着。\u003c/p>\n\u003cp>被秘宴之主所餐食的事物将被彻彻底底消化殆尽，没有任何方式可以将他们重现。\u003c/p>\n\u003cp>当秘宴之主吞食其他序列0后，祂将占据其对应路径序列0的位置，获得对应的全部能力，并将对应的神秘全部吞噬。在这种情况下，该序列的能力者将失去神秘变回普通人。\u003c/p>\n\u003cp>当秘宴之主吞食足够多的序列0后，祂将晋升源质，并吞食所有世界。世界会不断被吞食然后重启，并在无限的时间线，无限的轮回中收敛于秘宴之主的嘴中。这就是所谓的“终焉圣餐”。\u003c/p>\u003cdiv class=\"about\">\u003ch2>附近的路\u003c/h2>\u003cp>\u003ca href=\"%E5%96%84%E4%BA%BA.html#%E5%96%84%E4%BA%BA\">善人\u003c/a>、\u003ca href=\"%E6%BA%BA%E5%B0%B8.html#%E5%86%A5%E6%B5%B7\">冥海\u003c/a>、\u003ca href=\"%E9%99%8D%E7%81%B5%E5%B7%AB%E5%A6%96.html#%E9%99%8D%E7%81%B5%E5%B7%AB%E5%A6%96\">降灵巫妖\u003c/a>、\u003ca href=\"%E7%87%83%E7%83%A7%E7%93%B6.html#%E9%80%90%E7%84%B0%E8%80%85\">逐焰者\u003c/a>、\u003ca href=\"%E8%82%A5%E5%A4%A7%E8%80%85.html#%E5%87%9D%E8%81%9A%E4%BD%93\">凝聚体\u003c/a>、\u003ca href=\"%E8%88%9E%E8%80%85.html#%E8%99%9A%E7%A9%BA\">虚空\u003c/a>\u003c/p>\u003c/div>"}],"roads":[{"name":"秘宴","path":[0,1,2,3,4,5,6,7,8]}]}</script>
+<script src="../../brush.js"></script>
+<script src="../motifs.js"></script>
+<script src="../plates.js"></script>
+<script src="../sheet.js"></script>
+<script src="../tunnel.js"></script>
+</body>
+</html>

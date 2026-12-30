@@ -97,7 +97,6 @@ const starts = [...Map.groupBy(paths, p => p.seqs[9].key).values()].map(roads =>
   return {
     name, roads, en: s.en, sub, depth: Math.min(9, d), gold: d === 10, seed: hash(name) % 9973,
     r: ([0, 70, 94, 108, 124][n] ?? 124) * (n > 1 || d > 1 ? 1 : .92), wide: Math.max(name.length * 34, sub.length * 26),
-    html: s.abilities.map(a => `<h2>${inline(a.name)}</h2>${a.costs.length ? `<p>代价：${a.costs.map(esc).join('、')}</p>` : ''}${render(a.body)}`).join('') || '<p>这条路还没有写。</p>',
   };
 });
 
@@ -120,14 +119,15 @@ for (const s of starts) {
 
 /* ---------- 页面片段 ---------- */
 
-const page = ({ title, depth = 0, cls, body }) => `<!DOCTYPE html>
+const ICON = `<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23113c68'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23d9a742'/%3E%3C/svg%3E">`;
+const page = ({ title, cls, body }) => `<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%231d2e36'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23ecbc4a'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="${'../'.repeat(depth)}style.css">
+${ICON}
+<link rel="stylesheet" href="style.css">
 </head>
 <body class="${cls}">
 ${body}
@@ -135,56 +135,51 @@ ${body}
 </html>
 `;
 
-const names = (list, depth) => list.map(q => `<a href="${depth ? '' : url('路径') + '/'}${url(q.name + '.html')}">${esc(q.name)}</a>`).join('、');
-const redacted = depth => `<a class="redacted" href="${'../'.repeat(depth)}${url('数据删除.html')}" aria-label="尚未编写"><i></i>[数据删除]</a>`;
+const roadUrl = p => url('起点', p.start.name + '.html') + '#' + encodeURIComponent(p.name);
 const ticks = p => `<span class="ticks" aria-hidden="true">${[...p.seqs].reverse().map(s => `<i${s.written ? ' class="on"' : ''}></i>`).join('')}</span>`;
 
-function band(p, s) {
-  const outer = s.n < 9 ? p.seqs[s.n + 1].with : [], left = outer.filter(q => !s.with.includes(q));
-  const notes = [s.with.length ? '与' + names(s.with, 1) + '同路' : '', left.length ? '在这里和' + names(left, 1) + '分开' : ''].filter(Boolean);
-  const abilities = s.abilities.map(a => {
-    const [desc, ex] = a.body.split(/^应用实例：$/m);
-    return `<section class="ability"><h3>${inline(a.name)}${a.costs.map(c => `<small>${esc(c)}</small>`).join('')}</h3>
-${a.body ? render(desc) : redacted(1)}${ex ? `<div class="examples"><h4>应用实例</h4>${render(ex)}</div>` : ''}</section>`;
-  }).join('\n');
-  return `<section class="band" data-seq="${s.n}" id="s${s.n}"><div class="inner">
-<header><p class="seq">序列${s.n}</p><h2>${s.name ? inline(s.name) : redacted(1)}</h2>${s.en ? `<p class="en" lang="en">${esc(s.en)}</p>` : ''}${s.form ? `<div class="form">${render(s.form.replace(/^> ?/gm, ''))}</div>` : ''}${notes.map(t => `<p class="fork">${t}</p>`).join('')}</header>
-<div class="abilities">${abilities || (s.name ? redacted(1) : '')}</div></div></section>`;
+/* ---------- 隧道：每个起点一页，每一层是一张纸 ---------- */
+
+const REDACTED = `<a class="redacted" href="../${url('数据删除.html')}" aria-label="尚未编写"><i></i>[数据删除]</a>`;
+const cost = a => a.costs.length ? `<p>代价：${a.costs.map(esc).join('、')}</p>` : '';
+const abilities = s => (s.form ? render(s.form) : '') + s.abilities.map(a => `<h2>${inline(a.name)}</h2>${cost(a)}${a.body ? render(a.body.replace(/^应用实例：$/gm, '')) : `<p>${REDACTED}</p>`}`).join('');
+const about = p => `<div class="about"><h2>${esc(p.name)}</h2>${p.concepts.length ? `<p>核心概念：${p.concepts.map(esc).join('、')}</p>` : ''}${p.epigraph ? `<p>${inline(p.epigraph)}</p>` : ''}${p.intro ? render(p.intro) : ''}</div>`;
+const nearby = p => `<div class="about"><h2>附近的路</h2><p>${p.near.map(q => `<a href="${url(q.start.name + '.html')}#${encodeURIComponent(q.name)}">${esc(q.name)}</a>`).join('、')}</p></div>`;
+
+function tunnel(start) {
+  const nodes = [], known = new Map(), solo = start.roads.length === 1;
+  const roads = start.roads.map(p => {
+    const path = [];
+    let told = false; // 这条路的概念和简介，写在它独自走的第一层
+    for (let n = 9; n >= 0; n--) {
+      const s = p.seqs[n];
+      if (known.has(s.key)) { path.push(known.get(s.key)); continue; }
+      let html, node;
+      if (s.written) {
+        const label = s.with.length || solo ? '' : esc(p.name) + '，';
+        html = `<p class="seq">${label}序列${n}</p><h1>${inline(s.name)}</h1>${s.en ? `<p class="en" lang="en">${esc(s.en)}</p>` : ''}${abilities(s)}`;
+        if (!s.with.length && !told) { html += about(p); told = true; }
+        node = { n, title: esc(s.name), where: '序列' + n };
+      } else { // 连着没写的几层并成一张
+        let m = n; while (m > 0 && !p.seqs[m - 1].written) m--;
+        const where = m === n ? '序列' + n : `序列${n}至序列${m}`, named = p.seqs.slice(m, n + 1).reverse().filter(q => q.name);
+        html = `<p class="seq">${solo ? '' : esc(p.name) + '，'}${where}</p><h1>${REDACTED}</h1>${named.map(q => `<p>序列${q.n}：${inline(q.name)}</p>`).join('')}`;
+        node = { n, gap: true, title: '', where }; n = m;
+      }
+      if (n === 0) { html += nearby(p); if (s.written) node.gold = true; }
+      known.set(s.key, nodes.length); path.push(nodes.length); nodes.push({ ...node, html });
+    }
+    return { name: p.name, path };
+  });
+  const lord = start.name === '上司' ? '<script src="../plates-lord.js"></script>\n' : '';
+  return read(path.join(TPL, '序列', 'tunnel.html')).replace('/*TITLE*/', () => esc(start.name + '，序列')).replace('/*BACK*/', () => encodeURIComponent(start.name)).replace('/*LORD*/', lord)
+    .replace('/*DATA*/', () => JSON.stringify({ name: start.name, seed: start.seed, nodes, roads }).replace(/</g, '\\u003c'));
 }
 
-function bands(p) {
-  const out = [], blank = n => n >= 0 && !p.seqs[n].name && !p.seqs[n].abilities.length;
-  for (let n = 9; n >= 0; n--) {
-    let m = n;
-    while (blank(n) && blank(m - 1)) m--;
-    if (m < n) {
-      const left = n < 9 ? p.seqs[n + 1].with : [];
-      out.push(`<section class="band gap" data-seq="${n}"><div class="inner"><header><p class="seq">序列${n}至序列${m}</p>${left.length ? `<p class="fork">在这里和${names(left, 1)}分开</p>` : ''}</header><div class="abilities">${redacted(1)}</div></div></section>`);
-      n = m;
-    } else out.push(band(p, p.seqs[n]));
-  }
-  return out.join('\n');
-}
+/* ---------- 设定与目录 ---------- */
 
-const pathPage = p => page({
-  title: p.name + '，序列', depth: 1, cls: 'path',
-  body: `<header class="masthead"><div class="inner">
-<nav><a href="../index.html#${encodeURIComponent(p.start.name)}">回到球面</a><a href="../设定.html">设定与目录</a></nav>
-<div class="lead"><h1>${esc(p.name)}</h1>${p.concepts.length ? `<p class="concepts">核心概念：${p.concepts.map(esc).join('、')}</p>` : ''}${p.epigraph ? `<p class="epigraph">${inline(p.epigraph)}</p>` : ''}${p.intro ? `<div class="intro">${render(p.intro)}</div>` : ''}</div>
-<a class="porthole" href="../index.html#${encodeURIComponent(p.start.name)}" aria-label="回到球面"><canvas data-hole="${esc(JSON.stringify({ name: p.start.name, seed: p.start.seed, depth: Math.min(9, depth(p)), gold: depth(p) === 10 }))}"></canvas></a>
-${p.seqs.some(q => q.name) ? `<ol class="toc">${[...p.seqs].reverse().filter(q => q.name).map(q => `<li><a href="#s${q.n}"><b>${q.n}</b>${inline(q.name)}</a></li>`).join('')}</ol>` : ''}
-</div></header>
-<main>${bands(p)}</main>
-${p.near.length ? `<footer class="colophon"><div class="inner"><h2>附近的路</h2><ul class="roads">${p.near.map(q => entry(q, 1)).join('')}</ul></div></footer>` : ''}
-<script src="../../brush.js"></script>
-<script src="../../well.js"></script>
-<script src="../motifs.js"></script>
-<script src="../porthole.js"></script>`,
-});
+const entry = p => `<li><a href="${roadUrl(p)}">${esc(p.name)}</a><p>${p.concepts.map(esc).join('、')}</p>${ticks(p)}</li>`;
 
-const entry = (p, depth) => `<li><a href="${depth ? '' : url('路径') + '/'}${url(p.name + '.html')}">${esc(p.name)}</a><p>${p.concepts.map(esc).join('、')}</p>${ticks(p)}</li>`;
-
-// 设定与目录：规则，和所有路的列表
 function guide() {
   const [, ...rules] = read(path.join(SRC, '设定.md')).split(/^## /m);
   const forks = starts.filter(s => s.roads.length > 1).sort((a, b) => b.roads.length - a.roads.length);
@@ -198,42 +193,38 @@ function guide() {
 ${forks.map(s => {
     const g = s.roads;
     let n = 9; while (n > 0 && g.every(p => p.seqs[n - 1].key === g[0].seqs[n - 1].key)) n--;
-    return `<div class="start"><h3>${Array.from({ length: 10 - n }, (_, i) => inline(g[0].seqs[9 - i].name)).join('、')}</h3><ul class="roads">${g.map(p => entry(p, 0)).join('')}</ul></div>`;
+    return `<div class="start"><h3>${Array.from({ length: 10 - n }, (_, i) => inline(g[0].seqs[9 - i].name)).join('、')}</h3><ul class="roads">${g.map(p => entry(p)).join('')}</ul></div>`;
   }).join('\n')}</section>
-<section class="roadbook"><h2>独自出发</h2><ul class="roads">${solo.map(p => entry(p, 0)).join('')}</ul></section>
+<section class="roadbook"><h2>独自出发</h2><ul class="roads">${solo.map(p => entry(p)).join('')}</ul></section>
 </main>`,
   });
 }
 
-const inject = (file, data) => read(path.join(TPL, '序列', file)).replace('/*DATA*/', () => JSON.stringify(data).replace(/</g, '\\u003c'));
+/* ---------- 球面 ---------- */
 
 function sphere() {
-  return inject('index.html', {
+  const data = {
     GR, DL, near: similarity.threshold,
     gores: similarity.gores.map(g => [g.inner, g.next]),
     ang: starts.map(a => starts.map(b => angle(a, b))),
-    starts: starts.map(({ roads, ...s }) => ({ ...s, roads: roads.map(p => p.name), ...(roads === tunnel?.start.roads && { tunnel: tunnel.file }) })),
-  });
+    starts: starts.map(({ roads, en, ...s }) => {
+      const split = branches(roads), first = roads[0].seqs[9];
+      return { ...s, roads: roads.map(p => p.name), html: `<p class="seq">序列9</p><h1>${inline(s.name)}</h1>${en ? `<p class="en" lang="en">${esc(en)}</p>` : ''}${abilities(first)}${roads.length > 1 ? '' : about(roads[0])}`, ...(split.length > 1 && { split }), ...(s.name === '上司' && { lord: true }) };
+    }),
+  };
+  return read(path.join(TPL, '序列', 'index.html')).replace('/*DATA*/', () => JSON.stringify(data).replace(/</g, '\\u003c'));
 }
-
-// 隧道书：目前只有君主和统帅这一对画了每一层
-const TUNNEL = ['君主', '统帅'];
-const tunnelRoads = TUNNEL.map(name => paths.find(p => p.name === name));
-const tunnel = tunnelRoads.every(p => p && depth(p) === 10 && p.start === tunnelRoads[0].start) ? { file: TUNNEL.join('与') + '.html', start: tunnelRoads[0].start } : null;
-const tunnelText = s => ({ name: esc(s.name), en: esc(s.en), html: s.abilities.map(a => `<h2>${inline(a.name)}</h2>${a.costs.length ? `<p>代价：${a.costs.map(esc).join('、')}</p>` : ''}${render(a.body.replace(/^应用实例：$/gm, ''))}`).join('') });
+// 序列9就分开的，每个洞口往里能看到多深
+const branches = roads => [...Map.groupBy(roads, p => p.seqs[8].key).values()].map(g => { const d = Math.max(...g.map(depth)); return { depth: Math.min(9, d), gold: d === 10 }; });
 
 /* ---------- 写出 ---------- */
 
 const write = (file, text) => fs.writeFileSync(path.join(OUT, file), text);
 fs.rmSync(SITE, { recursive: true, force: true });
-fs.mkdirSync(path.join(OUT, '路径'), { recursive: true });
+fs.mkdirSync(path.join(OUT, '起点'), { recursive: true });
 for (const file of ['brush.js', 'well.js']) fs.copyFileSync(path.join(TPL, file), path.join(SITE, file));
-for (const file of ['gores.js', 'motifs.js', 'porthole.js', 'style.css', '数据删除.html']) fs.copyFileSync(path.join(TPL, '序列', file), path.join(OUT, file));
+for (const file of ['gores.js', 'tunnel.js', 'sheet.js', 'motifs.js', 'plates.js', 'plates-lord.js', 'style.css', '数据删除.html']) fs.copyFileSync(path.join(TPL, '序列', file), path.join(OUT, file));
 write('index.html', sphere());
 write('设定.html', guide());
-if (tunnel) {
-  fs.copyFileSync(path.join(TPL, '序列', 'tunnel.js'), path.join(OUT, 'tunnel.js'));
-  write(tunnel.file, inject('tunnel.html', Object.fromEntries(tunnelRoads.map(p => [p.name, Object.fromEntries(p.seqs.map(s => [s.n, tunnelText(s)]))]))));
-}
-for (const p of paths) write(path.join('路径', p.name + '.html'), pathPage(p));
+for (const s of starts) write(path.join('起点', s.name + '.html'), tunnel(s));
 console.log(`已生成 ${paths.length} 条路，${starts.length} 个洞口`);

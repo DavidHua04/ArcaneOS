@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1">
+<title>群众，序列</title>
+<style>
+  @view-transition { navigation: auto; }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { position: fixed; inset: 0; overflow: hidden; background: #071a33; }
+  body { font: 1.15rem/1.75 "Palatino Linotype", Palatino, KaiTi, STKaiti, "Kaiti SC", serif; touch-action: none; }
+  #book, .group { position: absolute; inset: 0; overflow: hidden; }
+  .group { pointer-events: none; }
+  .sheet { position: absolute; inset: 0; will-change: transform; }
+  .sheet canvas { position: absolute; }
+  .text { position: absolute; color: var(--ink); overflow: auto; scrollbar-width: none; pointer-events: auto; touch-action: pan-y; padding-bottom: 2.5rem; mask-image: linear-gradient(#000 calc(100% - 2.5rem), transparent); }
+  .seq { font-size: 1.15rem; }
+  h1, h2 { font-weight: 400; line-height: 1.2; }
+  h1 { font-size: clamp(3rem, 6.4vw, 6rem); margin: .1em 0 0 -.03em; filter: url(#ink); }
+  .en { font-style: italic; font-size: 1.3rem; margin-top: .3rem; }
+  h2 { font-size: 1.65rem; margin: 1.5rem 0 .3rem; filter: url(#ink); }
+  .text p + p { margin-top: .35rem; }
+  ol { padding-left: 1.4em; margin-top: .5rem; font-size: 1.05rem; line-height: 1.6; }
+  button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+  button:focus-visible { outline: 2px solid currentColor; outline-offset: 5px; }
+  .hole { position: absolute; border-radius: 50%; pointer-events: auto; }
+  .name { position: absolute; color: var(--ink); white-space: nowrap; pointer-events: auto; font-size: 1.6rem; line-height: 1.2; transform: translate(-50%, 0) rotate(-2deg); }
+  .name small { display: block; font-size: 1.05rem; }
+  .name:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .25em; }
+  #map { position: absolute; z-index: 50; left: clamp(1.25rem, 5vw, 5rem); bottom: 1.5rem; width: 19rem; height: 4.5rem; color: #1b2438; transition: color .4s; }
+  #map.dark { color: #e4ecef; }
+  #map svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  #map path { fill: none; stroke: currentColor; stroke-width: 1.2; }
+  #map button { position: absolute; width: 24px; height: 24px; margin: -12px; }
+  #map button::before { content: ""; position: absolute; inset: 8px; border-radius: 50%; background: currentColor; }
+  #map button[aria-current]::before { inset: 3px; background: none; border: 2px solid currentColor; }
+  .name.side { font-size: 1.35rem; }
+  .text a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: .25em; }
+  .text .about { margin-top: 2rem; }
+  .text blockquote { margin-top: .6rem; }
+  .text ul { padding-left: 1.4em; margin-top: .5rem; }
+  h1 .redacted { font-size: .6em; white-space: nowrap; text-decoration: none; }
+  h1 .redacted i { width: 1.6em; }
+  .redacted i { display: inline-block; width: 7rem; height: 1em; margin-right: .6rem; background: currentColor; vertical-align: -.12em; }
+  #map .blank::before { background: none; border: 1px solid currentColor; }
+  #map .heart::before { background: #e2b04a; inset: 5px; }
+  #out { position: absolute; left: calc(100% + 1.4rem); top: 50%; transform: translateY(-50%); white-space: nowrap; font-size: 1.1rem; color: inherit; text-decoration: none; }
+  #out:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .25em; }
+  #hint { position: absolute; left: 0; bottom: 100%; font-size: 1.05rem; white-space: nowrap; }
+  @media (orientation: portrait) {
+    body { font-size: 1.05rem; line-height: 1.6; }
+    h1 { font-size: 3rem; }
+    h2 { font-size: 1.35rem; margin-top: .8rem; }
+    #map { bottom: .9rem; height: 3.2rem; width: 14.5rem; }
+  }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="ink"><feTurbulence type="fractalNoise" baseFrequency=".06" numOctaves="3" seed="4"/><feDisplacementMap in="SourceGraphic" scale="3.2"/></filter></svg>
+<main id="book"></main>
+<nav id="map" aria-label="所在的位置"><p id="hint"></p><a id="out" href="../index.html#%E7%BE%A4%E4%BC%97">回到球面</a></nav>
+<script id="data" type="application/json">{"name":"群众","seed":6804,"nodes":[{"n":9,"title":"群众","where":"序列9","html":"\u003cp class=\"seq\">序列9\u003c/p>\u003ch1>群众\u003c/h1>\u003ch2>集群\u003c/h2>\u003cp>无时不刻的释放无形的集群光环，对周围的相同路径的神秘者（集群生物）进行微弱全方位属性加持（距离越远效果越差，近距离线性衰减，远距离指数衰减）。\u003c/p>\u003cdiv class=\"about\">\u003ch2>集群\u003c/h2>\u003cp>核心概念：集群、连接\u003c/p>\u003c/div>"},{"n":8,"title":"幸存者","where":"序列8","html":"\u003cp class=\"seq\">序列8\u003c/p>\u003ch1>幸存者\u003c/h1>\u003ch2>避灾\u003c/h2>\u003cp>获得对灾难的针对性抗性，命运层面更容易于灾难中幸存（此抗性可随集群光环扩散到其他集群生物上）\u003c/p>"},{"n":7,"title":"薪火","where":"序列7","html":"\u003cp class=\"seq\">序列7\u003c/p>\u003ch1>薪火\u003c/h1>\u003ch2>传承\u003c/h2>\u003cp>当自身死亡时，将自身力量均匀传递给周围所有光环范围内的其他集群生物；当其他路径神秘者主动同意时，可以在对方死后获得对方的神秘力量（此力量可以继续传承给其他人）\u003c/p>"},{"n":6,"title":"中枢","where":"序列6","html":"\u003cp class=\"seq\">序列6\u003c/p>\u003ch1>中枢\u003c/h1>\u003ch2>能力集中\u003c/h2>\u003cp>将周围属于集群生物的属性，能力临时借调到自身身上（对方可拒绝借出）。\u003c/p>\u003ch2>连接\u003c/h2>\u003cp>连接周围集群路径者，共享生命力等。\u003c/p>\u003ch2>思维网络\u003c/h2>\u003cp>可以将周围集群生物的思想同步获得共同的思维网络，加速思考速度并可以默契地行动\u003c/p>"},{"n":5,"title":"集群守卫","where":"序列5","html":"\u003cp class=\"seq\">序列5\u003c/p>\u003ch1>集群守卫\u003c/h1>\u003ch2>排他\u003c/h2>\u003cp>自身集群光环可以消去一切非集群的神秘。此效果可一定程度借助他人的集群光环扩散。\u003c/p>\u003ch2>侦测\u003c/h2>\u003cp>可以监测到光环范围内非集群的存在\u003c/p>"},{"n":4,"title":"信标","where":"序列4","html":"\u003cp class=\"seq\">序列4\u003c/p>\u003ch1>信标\u003c/h1>\u003ch2>信标\u003c/h2>\u003cp>大幅增强集群光环的效果，使得其随距离衰减幅度大幅下降；不同信标之间可以无视距离传输信息\u003c/p>"},{"n":3,"title":"大群","where":"序列3","html":"\u003cp class=\"seq\">序列3\u003c/p>\u003ch1>大群\u003c/h1>\u003ch2>分裂\u003c/h2>\u003cp>可以将自身分裂为多个更低序列的集群生物。\u003c/p>\u003ch2>继承\u003c/h2>\u003cp>可借助思维网络将在自身光环内死亡的集群生物的精神在自身精神体内保存下来，并可借助分裂主动将对方分离出去以达到复活并改变序列等级的效果。\u003c/p>"},{"n":2,"title":"信息态集束体","where":"序列2","html":"\u003cp class=\"seq\">序列2\u003c/p>\u003ch1>信息态集束体\u003c/h1>\u003ch2>信息态转移\u003c/h2>\u003cp>可以将能力与属性信息化永久从一个集群生物处转移到另外一个身上；可以将周围集群生物信息化并传送至任意位置或者投放至其他存在上，吞噬其力量并取代它。\u003c/p>\u003ch2>信息态存储\u003c/h2>\u003cp>可以将周围集群生物信息化吸收，使其仅以意识形式生存在思维网络中。\u003c/p>"},{"n":1,"title":"衍生群落","where":"序列1","html":"\u003cp class=\"seq\">序列1\u003c/p>\u003ch1>衍生群落\u003c/h1>\u003ch2>信息态衍生\u003c/h2>\u003cp>可以借助已有的物质，不断复制集群生命\u003c/p>"},{"n":0,"title":"集群","where":"序列0","gold":true,"html":"\u003cp class=\"seq\">序列0\u003c/p>\u003ch1>集群\u003c/h1>\u003ch2>集群\u003c/h2>\u003cp>和整个集群融为一体，赋予所有集群生命神性，大幅提升所有能力属性与位格。\u003c/p>\u003cdiv class=\"about\">\u003ch2>附近的路\u003c/h2>\u003cp>\u003ca href=\"%E5%81%B7%E7%AA%A5%E8%80%85.html#%E9%9A%90%E7%A7%98%E7%9B%91%E8%A7%86\">隐秘监视\u003c/a>、\u003ca href=\"%E5%AE%9E%E4%BE%8B%E5%AD%A6%E5%BE%92.html#%E9%9D%A2%E5%90%91%E5%AF%B9%E8%B1%A1\">面向对象\u003c/a>、\u003ca href=\"%E4%BF%A1%E5%BE%92.html#%E5%9C%A3%E6%95%99%E5%86%9B\">圣教军\u003c/a>、\u003ca href=\"%E8%82%A5%E5%A4%A7%E8%80%85.html#%E5%87%9D%E8%81%9A%E4%BD%93\">凝聚体\u003c/a>、\u003ca href=\"%E8%AE%A1%E7%AE%97%E5%99%A8.html#%E8%99%9A%E6%8B%9F%E6%9C%AF%E5%A3%AB\">虚拟术士\u003c/a>、\u003ca href=\"%E6%8B%BE%E7%8F%8D%E8%80%85.html#%E6%94%B6%E8%97%8F%E5%AE%B6\">收藏家\u003c/a>\u003c/p>\u003c/div>"}],"roads":[{"name":"集群","path":[0,1,2,3,4,5,6,7,8,9]}]}</script>
+<script src="../../brush.js"></script>
+<script src="../motifs.js"></script>
+<script src="../plates.js"></script>
+<script src="../sheet.js"></script>
+<script src="../tunnel.js"></script>
+</body>
+</html>
