@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { GR, DL, placeHoles } from './gore-layout.mjs';
 import * as spells from './网站模板/咒术/pack.mjs';
 import * as cells from './网站模板/收容物/pack.mjs';
+import * as stands from './网站模板/替身/pack.mjs';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const SRC = path.join(ROOT, '序列');
@@ -240,6 +241,14 @@ fs.mkdirSync(path.join(SITE, '收容物'));
 for (const file of ['index.html', 'print.js', 'rooms.js', 'pit.js']) fs.copyFileSync(path.join(TPL, '收容物', file), path.join(SITE, '收容物', file));
 fs.writeFileSync(path.join(SITE, '收容物', 'data.js'), cells.data);
 
+/* ---------- 替身：一本漫画 ---------- */
+
+fs.mkdirSync(path.join(SITE, '替身', '图'), { recursive: true });
+for (const file of ['index.html', 'ink.js', 'stands.js', 'panels.js', 'book.js', 'play.js', 'plays.js']) fs.copyFileSync(path.join(TPL, '替身', file), path.join(SITE, '替身', file));
+for (const file of stands.images) fs.copyFileSync(path.join(TPL, '替身', '图', file), path.join(SITE, '替身', '图', file));
+fs.writeFileSync(path.join(SITE, '替身', 'data.js'), stands.data);
+
 console.log(`已生成 ${paths.length} 条路，${starts.length} 个洞口`);
 console.log(spells.report);
 console.log(cells.report);
+console.log(stands.report);
