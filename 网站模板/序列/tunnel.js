@@ -119,7 +119,8 @@ function drawMap() {
   const x = s => s.i / long * w, y = s => { if (s.gold && gold && s.i === long) return h / 2; const v = s.roads.reduce((a, k) => a + lane(k), 0) / s.roads.length; return h / 2 + v * (gold ? Math.min(1, Math.sin(Math.PI * (long - s.i) / long) * 1.25 + .12) : 1); };
   map.querySelectorAll('svg, button').forEach(e => e.remove());
   map.insertAdjacentHTML('afterbegin', `<svg aria-hidden="true">${roads.map(r => `<path d="M${r.path.map(id => x(nodes[id]) + ' ' + y(nodes[id])).join('L')}"/>`).join('')}</svg>`);
-  const seen = new Set(); for (const s of nodes) { const p = x(s) + ',' + y(s); if (seen.has(p) && s !== here()) continue; seen.add(p); const b = button(s.gold ? 'heart' : s.gap ? 'blank' : '', '', (s.roads.length < roads.length ? first(s) + ' ' : '') + s.where, () => { if (!s.roads.includes(road)) { if (s.i === at) return cross(s); road = s.roads[0]; } at = s.i; settle(); }); b.style.left = x(s) + 'px'; b.style.top = y(s) + 'px'; if (s === here()) b.setAttribute('aria-current', 'step'); map.append(b); }
+  const seen = new Set(); const mine = s => s.roads.includes(road); // 几条路的终点叠在一起时，点到的是正在走的这条
+  for (const s of [...nodes.filter(mine), ...nodes.filter(s => !mine(s))]) { const p = x(s) + ',' + y(s); if (seen.has(p)) continue; seen.add(p); const b = button(s.gold ? 'heart' : s.gap ? 'blank' : '', '', (s.roads.length < roads.length ? first(s) + ' ' : '') + s.where, () => { if (!s.roads.includes(road)) { if (s.i === at) return cross(s); road = s.roads[0]; } at = s.i; settle(); }); b.style.left = x(s) + 'px'; b.style.top = y(s) + 'px'; if (s === here()) b.setAttribute('aria-current', 'step'); map.append(b); }
   hint.textContent = here().fork ? '路在这里分开，选一个洞口' : at === 0 ? '滚动，或者点洞口，往里走' : '';
 }
 
