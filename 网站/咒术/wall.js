@@ -80,7 +80,7 @@ function paintBlank() { // 满墙只有这一张是空的
 function fitName() { const q = $('find'), n = Math.max(1, [...q.value].reduce((a, c) => a + (/[\x00-\xff]/.test(c) ? .6 : 1), 0)); q.style.fontSize = Math.min($('blank').offsetWidth * .46, q.offsetHeight * .92 / n) + 'px'; }
 const spelt = (q, py) => py.some((_, i) => i + q.length <= py.length && [...q].every((c, k) => py[i + k].includes(c)));
 function search(q) {
-  const named = [], told = []; for (const s of SPELLS) { const n = (s.name + '\n' + s.domains.map(d => d.name).join('\n')).toLowerCase(); if (n.includes(q) || s.no === q || /^[a-z]+$/.test(q) && s.py.some(p => spelt(q, p))) named.push(s); else if ([...s.text, ...s.more.flatMap(m => [m.name, ...m.text]), ...s.domains.flatMap(m => m.text)].join('\n').toLowerCase().includes(q)) told.push(s); }
+  const named = [], told = []; for (const s of SPELLS) { const n = (s.name + '\n' + s.domains.map(d => d.name).join('\n')).toLowerCase(); if (n.includes(q) || /^[a-z]+$/.test(q) && s.py.some(p => spelt(q, p))) named.push(s); else if ([...s.text, ...s.more.flatMap(m => [m.name, ...m.text]), ...s.domains.flatMap(m => m.text)].join('\n').toLowerCase().includes(q)) told.push(s); }
   const lead = s => { const n = s.name.toLowerCase(); return n === q ? 0 : n.startsWith(q) || spelt(q, s.py[0].slice(0, q.length)) ? 1 : 2; }; named.sort((a, b) => lead(a) - lead(b) || a.i - b.i); return [named, told];
 }
 function peel(s) { const f = (tall ? 21 : 26) * Math.sqrt(s.f), u = f / s.f / GRAIN, w = s.gw * u, h = s.gh * u, b = el('button', 'slip'); b.ariaLabel = s.name; b.spell = s; seed = s.i * 31 + 3; b.style.cssText = 'width:' + w + 'px;height:' + h + 'px;--turn:' + jit(1) + 'deg'; b.append(slipArt(s, w, h, f, s.pic / s.f * f)); b.onclick = () => read(s); return b; }

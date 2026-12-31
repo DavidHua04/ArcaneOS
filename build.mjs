@@ -52,7 +52,7 @@ function render(text) {
 
 /* ---------- 读取路径 ---------- */
 
-const paths = fs.readdirSync(path.join(SRC, '路径')).filter(f => f.endsWith('.md')).map(file => {
+const paths = fs.readdirSync(path.join(SRC, '路径')).filter(f => f.endsWith('.md')).sort().map(file => {
   const [, front, body] = read(path.join(SRC, '路径', file)).match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/) ?? [];
   if (!front) throw new Error(file + ' 缺少开头的 --- 信息');
   const meta = Object.fromEntries(front.split('\n').map(l => l.match(/^(.+?)[:：]\s*(.*)$/)?.slice(1)).filter(Boolean));

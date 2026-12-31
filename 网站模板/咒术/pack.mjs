@@ -5,9 +5,9 @@ const file = f => new URL(f, import.meta.url), TRY = +(process.env.TRY ?? 0); //
 const text = fs.readFileSync(file('../../咒术.md'), 'utf8').replace(/\r/g, '');
 const clean = s => s.split('\n').map(l => l.trim().replace(/^`(.*)`$/, '$1')).filter(l => l && !/^-+$/.test(l));
 const spells = text.split(/^## /m).slice(1).map(block => {
-  const [head, ...parts] = block.split(/^### /m), [title, ...rest] = head.split('\n'), m = /^(\d+)\.\s*(.+)$/.exec(title.trim());
+  const [head, ...parts] = block.split(/^### /m), [title, ...rest] = head.split('\n');
   const subs = parts.map(p => { const [t, ...b] = p.split('\n'), [, kind, name = ''] = /^(\S+?)(?:\s*-\s*(.+))?$/.exec(t.trim()) ?? [0, t.trim()]; return { kind, name, text: clean(b.join('\n')) }; }).filter(s => s.name || s.text.length);
-  return { no: m?.[1] ?? '', name: m?.[2] ?? title.trim(), text: clean(rest.join('\n')), more: subs.filter(s => s.kind !== '领域展开'), domains: subs.filter(s => s.kind === '领域展开') };
+  return { name: title.trim().replace(/^\d+\.\s+/, ''), text: clean(rest.join('\n')), more: subs.filter(s => s.kind !== '领域展开'), domains: subs.filter(s => s.kind === '领域展开') };
 });
 const real = spells.length; for (let i = 0; i < TRY; i++) spells.push({ ...spells[(i * 7) % real] });
 

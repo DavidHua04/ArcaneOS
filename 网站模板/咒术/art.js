@@ -51,7 +51,7 @@ const WORKS = {
   逆转热熵: 'torch ice heat torch', 蜡雕师: 'candle rust candles figure,mask ^figure,candle', 熵兽: 'paw plum orbit paw,star', 虚幻蜃气: 'cloud ice mist tower,house,tree', 信息潜雷: 'node red mines',
   观察者协议: 'spool plum threads spool,eye', 懒惰: 'rope brown hang figure,rope', 唯独我不存在的世界: 'window grey void window', '末声之枪': 'gun grey shots:black gun', 壮丽奇观: 'tower rust city tower,torii,lighthouse ^tower',
   原初之火: 'torch red fire !flood', 分类讨论: 'tree teal branches leaf !flood', 守财奴: 'lock brown shelves coin,gem,crate,lock,key', 垂线操偶: 'puppet wine threads puppet', 马太效应: 'balance plum',
-  随机恐怖: 'crow sumi swarm:flutter crow !sweep', 激素: 'bottle rose', 追忆: 'camera brown', 削足适履: 'shoe rust', 杯弓蛇影: 'bowl green', 守株待兔: 'rabbit moss', 魔鬼: 'flame sumi devil eye',
+  随机恐怖: 'crow sumi swarm:flutter crow !sweep', 激素: 'bottle rose drift brain ^bottle', 魔鬼: 'flame sumi devil eye',
 };
 const THEMES = [ // 名字和领域名先对，都对不上再看正文
   [/蛇/, 'snake green snakes eye'], [/酒/, 'chalice wine table chalice,bottle'], [/信息|网络|代码|程序/, 'node red network'], [/玫瑰|花|莲/, 'rose wine falling petal,rose'], [/剑|刃|刀|斩/, 'sword grey blades sword'], [/火|焰|焚|燃|熔|龙/, 'flame red fire'],

@@ -1,0 +1,37 @@
+# 推送后自动生成 网站/，有变化就提交回来，再让 GitHub Pages 更新
+name: 生成网站
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency: build
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - run: node build.mjs
+      - name: 提交并更新网站
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add -A 网站 网站模板/咒术/spots.json
+          if git diff --cached --quiet; then echo "网站没有变化"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "自动生成网站"
+          if ! git push; then
+            git fetch origin main
+            # 期间又有新的推送：交给它触发的那一次
+            [ "$(git rev-parse origin/main)" != "$(git rev-parse HEAD~1)" ] && exit 0
+            exit 1
+          fi
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
