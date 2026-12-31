@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>收容物</title>
+<style>
+  @view-transition { navigation: auto; }
+  :root { --ink: #2a2724; --wall: #ebe9dc; --green: #7dab8f; --red: #c5402d; --sky: #c9d6c8; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { background: #4a332b; scrollbar-width: thin; scrollbar-color: #8a6a50 #3a2823; }
+  body { color: var(--ink); font-family: SimSun, "Songti SC", "Noto Serif CJK SC", serif; -webkit-text-size-adjust: 100%; overflow-x: hidden; }
+  #page { position: relative; overflow: hidden; }
+  #world { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+  #ground, #shaft { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
+  h1, h2, h3, h4, b, .level { font-family: SimHei, "Heiti SC", "Noto Sans CJK SC", sans-serif; }
+  h1 { position: absolute; font-weight: 400; line-height: 1; white-space: nowrap; letter-spacing: .14em; color: var(--red); text-shadow: .025em .02em 0 rgb(42 39 36 / .85); }
+  #home { position: absolute; display: block; color: var(--ink); text-decoration: none; }
+  #home svg { display: block; overflow: visible; }
+  #home:hover { transform: rotate(-2deg); }
+  /* 房间 */
+  .room { position: absolute; background: var(--wall); outline: 9px solid #8f8b80; box-shadow: 0 0 0 11.5px var(--ink); cursor: pointer; overflow: hidden; }
+  .room .low { position: absolute; left: 0; right: 0; bottom: 0; background: var(--green); border-top: 3px solid #35644c; }
+  .room .low::before { content: ''; position: absolute; left: 0; right: 0; top: 5px; height: 1.5px; background: #35644c; }
+  .room svg { position: absolute; left: 0; bottom: 0; overflow: visible; }
+  .room::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(rgb(60 50 30 / .16), transparent 12%); }
+  .poster { position: absolute; z-index: 1; background: #f8f5ea; border: 1.6px solid var(--ink); box-shadow: 3px 3px 0 rgb(42 39 36 / .28); }
+  .poster::before, .poster::after { content: ''; position: absolute; left: -5px; right: -5px; height: 6px; background: #a4673a; border: 1.5px solid var(--ink); border-radius: 3px; }
+  .poster::before { top: -4px; } .poster::after { bottom: -4px; }
+  .poster h2 { font-weight: 400; color: var(--red); letter-spacing: .12em; line-height: 1.15; }
+  .poster .text { text-align: justify; -webkit-text-stroke: .018em; }
+  .poster p { text-indent: 2em; } .poster li { margin-left: 1.6em; }
+  .poster p, .poster li { orphans: 2; widows: 2; }
+  .hit { cursor: grab; } .hit:active { cursor: grabbing; }
+  :focus-visible { outline: 3px solid var(--red); outline-offset: 3px; }
+  .room:focus-visible { outline: 9px solid var(--red); }
+  /* 岩层 */
+  #rock { position: absolute; left: 0; }
+  .layer { position: relative; }
+  .layer > button { display: block; width: 100%; position: relative; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+  .layer > button svg { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
+  .level { position: absolute; font-weight: 400; letter-spacing: .1em; line-height: 1; white-space: nowrap; }
+  .gap { height: 0; overflow: hidden; cursor: pointer; } .gap > div { position: relative; }
+  .gap h3, .gap .name { font-weight: 400; line-height: 1.25; letter-spacing: .06em; font-family: SimHei, "Heiti SC", "Noto Sans CJK SC", sans-serif; }
+  .gap .text { -webkit-text-stroke: .03em; } .gap h3 { margin-bottom: .35em; -webkit-text-stroke: 0; break-after: avoid; } .gap .name { letter-spacing: .1em; -webkit-text-stroke: 0; }
+  .gap .text > * + * { margin-top: .5em; } .gap li + li { margin-top: .3em; } .gap li { margin-left: 1.6em; }
+  .gap h4 { font-weight: 400; font-size: 1.15em; } .gap blockquote { padding: .1em 0 .1em 1em; border-left: .22em solid currentColor; }
+  .gap b { font-weight: 400; } .gap li { break-inside: avoid; } .gap h4 { break-after: avoid; }
+  #grain { position: fixed; inset: 0; z-index: 9; pointer-events: none; opacity: .5; }
+</style>
+</head>
+<body>
+<div id="page"><div id="world"></div></div><div id="grain"></div>
+<script src="data.js"></script><script src="print.js"></script><script src="rooms.js"></script><script src="pit.js"></script>
+</body>
+</html>

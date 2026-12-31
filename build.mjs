@@ -4,6 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { GR, DL, placeHoles } from './gore-layout.mjs';
 import * as spells from './网站模板/咒术/pack.mjs';
+import * as cells from './网站模板/收容物/pack.mjs';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const SRC = path.join(ROOT, '序列');
@@ -233,5 +234,12 @@ fs.mkdirSync(path.join(SITE, '咒术'));
 for (const file of ['index.html', 'glyphs.js', 'art.js', 'scenes.js', 'temple.js', 'wall.js']) fs.copyFileSync(path.join(TPL, '咒术', file), path.join(SITE, '咒术', file));
 fs.writeFileSync(path.join(SITE, '咒术', 'data.js'), spells.data);
 
+/* ---------- 收容物：地下的剖面 ---------- */
+
+fs.mkdirSync(path.join(SITE, '收容物'));
+for (const file of ['index.html', 'print.js', 'rooms.js', 'pit.js']) fs.copyFileSync(path.join(TPL, '收容物', file), path.join(SITE, '收容物', file));
+fs.writeFileSync(path.join(SITE, '收容物', 'data.js'), cells.data);
+
 console.log(`已生成 ${paths.length} 条路，${starts.length} 个洞口`);
 console.log(spells.report);
+console.log(cells.report);

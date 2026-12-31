@@ -1,0 +1,199 @@
+// 每间房：stage(w) 画出不动的陈设，交回会动的部分。坐标以地面为 y=0，往上是负数，w 是房间多宽
+const eyes = (x, y, r = 2.6, gap = 7) => [-1, 1].map(s => `<circle cx="${x + s * gap / 2}" cy="${y}" r="${r}" fill="#fff" stroke="${INK}" stroke-width="1.1"/><circle cx="${x + s * gap / 2 + .5}" cy="${y + .4}" r="${r * .45}" fill="${INK}"/>`).join('');
+
+/* ---------- 神圣烧烤架 ---------- */
+const FOOD = {
+  skewer: { body: line('M0 0V-46', 2.6, C.brown) + many(4, i => path(box(-8 + (i % 2), -42 + i * 9.4, 16, 8, 2.5), i % 2 ? C.orange : C.brown, 1.7)).join(''), eye: [0, -37], lie: 8 },
+  wing: { body: path('M-3 0Q-15 -7 -12 -19Q-9 -29 1 -27Q3 -35 12 -38Q18 -37 15 -31Q9 -25 10 -15Q10 -3 -3 0Z', C.orange, 1.9) + line('M-7 -8Q-2 -5 3 -8M-7 -14Q-3 -12 0 -14', 1.2), eye: [0, -20], lie: 9 },
+  corn: { body: line('M0 0V-8', 3, C.brown) + path('M-8 -8Q-11 -30 0 -42Q11 -30 8 -8Z', C.tan, 1.9) + line('M-3.5 -10V-34M3.5 -10V-34M-9 -16H9M-9.5 -23H9.5M-8 -30H8', 1), eye: [0, -27], lie: 8 },
+  sausage: { body: path('M-7 -4Q-9 -22 -6 -36Q0 -43 6 -36Q9 -22 7 -4Q0 3 -7 -4Z', C.red, 1.9) + line('M-4 -8L4 -12M-4 -15L4 -19', 1.6), eye: [0, -29], lie: 7 },
+};
+// 能叫作烧烤架的东西
+const RACKS = {
+  grill: { w: 88, h: 60, art: line('M-30 -40L-38 0M30 -40L38 0M-34 -16H34', 3.4) + path('M-44 -58H44L36 -36H-36Z', C.dark, 2.2) + many(5, i => path(box(-29 + i * 12.5, -50, 7, 4), C.orange, 1)).join('') + line('M-47 -60H47M-36 -60V-57M-24 -60V-57M-12 -60V-57M0 -60V-57M12 -60V-57M24 -60V-57M36 -60V-57', 2.6) },
+  cart: { w: 78, h: 66, art: path('M-34 -54H34L27 -22H-28Z', C.steel, 2) + line('M-32 -46H32M-30 -38H30M-29 -30H29M-22 -54L-19 -22M-10 -54L-9 -22M2 -54V-22M14 -54L12 -22M26 -54L21 -22M34 -54L43 -65H51M-28 -22L-24 -10H28L27 -22', 1.7) + path(oval(-20, -5, 5), C.dark, 2) + path(oval(22, -5, 5), C.dark, 2) },
+  radiator: { w: 84, h: 62, art: many(7, i => path(box(-42 + i * 12, -58, 10, 50, 4.5), C.white, 1.9)).join('') + line('M-46 -16H-42M42 -16H56V0M-34 -8V0M34 -8V0', 3) },
+};
+const ROOMS = {};
+ROOMS['神圣烧烤架'] = (g, w) => {
+  const wide = w > 520, spots = [{ kind: 'grill', x: w * .4 }, { kind: 'cart', x: w * (wide ? .69 : .72) }, { kind: 'radiator', x: w * (wide ? .15 : .14) }], shelf = w - (wide ? 62 : 44), names = Object.keys(FOOD);
+  g.append(svg('g', {}, path(box(shelf - 36, -156, 72, 156), '#c9b48b', 2.2) + many(3, i => line(`M${shelf - 36} ${-104 + i * 52 - (i === 2 ? 3 : 0)}H${shelf + 36}`, 3)).join('') + `<rect x="${shelf - 32}" y="-152" width="64" height="46" fill="#8d7a56" opacity=".35"/><rect x="${shelf - 32}" y="-101" width="64" height="47" fill="#8d7a56" opacity=".35"/><rect x="${shelf - 32}" y="-49" width="64" height="45" fill="#8d7a56" opacity=".35"/>`));
+  const back = svg('g'), front = svg('g', { 'pointer-events': 'none' }); g.append(back, front); let holy = 0, chosen = 0, hits = 0, broke = -9, time = 0;
+  for (const s of spots) {
+    const r = RACKS[s.kind], half = side => { const id = 'cut' + s.kind + side, zig = [[0, -90], [-5, -60], [6, -46], [-5, -32], [5, -16], [0, 9]], far = side * 90; return `<clipPath id="${id}"><path d="${poly([...zig, [far, 9], [far, -90]])}"/></clipPath><g class="half"><g clip-path="url(#${id})">${r.art}</g></g>`; };
+    s.g = svg('g', { class: 'hit', transform: `translate(${s.x} 0)` }, `<rect x="${-r.w / 2 - 6}" y="${-r.h - 10}" width="${r.w + 12}" height="${r.h + 10}" fill="transparent"/><g class="all">${half(-1)}${half(1)}<g class="cracks"></g></g>`); s.smoke = svg('g', { transform: `translate(${s.x} ${-r.h})` }); s.all = s.g.querySelector('.all'); s.halves = [...s.g.querySelectorAll('.half')]; s.cracks = s.g.querySelector('.cracks'); s.split = 0; s.want = 0; s.shake = 0; back.append(s.g, s.smoke);
+    s.g.addEventListener('click', e => { if (spots[holy] !== s) return; e.stopPropagation(); strike(s, r); });
+  }
+  const foods = names.flatMap((kind, k) => many(wide ? 7 : 5, i => { const f = FOOD[kind], e = svg('g', {}, `<g>${f.body}<g class="eyes">${eyes(...f.eye)}</g></g>`); front.append(e); const row = k - 1; return { kind, k, i, e, turn: e.firstChild, look: e.querySelector('.eyes'), f, x: k ? shelf - 27 + i * (wide ? 4.4 : 6) : 0, y: k ? -107 + row * 52 - 4 + (k === 3 ? -2 : 0) : 0, a: k ? 78 + (i % 3) * 5 : 0, tilt: k ? 78 + (i % 3) * 5 : 0, phase: i * .37, wait: 0 }; }));
+  const seats = foods.filter(f => !f.k).length, seat = f => { const s = spots[holy], side = f.i % 2 ? 1 : -1, d = RACKS[s.kind].w / 2 + 16 + (f.i >> 1) * (wide ? 29 : 25); let x = s.x + side * d, s2 = side; if (x < 14 || x > shelf - 46) { x = s.x - side * (d + (wide ? 74 : 40)); s2 = -side; } return [clamp(x, 14, shelf - 44), f.i % 3 === 2 ? -34 - (f.i % 2) * 14 : 0, s2]; };
+  foods.forEach(f => { if (!f.k) { [f.x, f.y] = seat(f); } });
+  function strike(s, r) {
+    hits++; s.shake = 1; if (hits < 3) { seed = holy * 9 + hits * 5; let x = jit(r.w * .3), y = -r.h + 4, d = `M${N(x)} ${N(y)}`; for (let i = 0; i < 4; i++) d += `L${N(x += jit(9))} ${N(y += r.h * .17)}`; s.cracks.innerHTML += line(d, 2.4); return; }
+    hits = 0; broke = time; s.want = 1; s.cracks.innerHTML = ''; holy = (holy + 1) % spots.length; const t = spots[holy]; t.want = 0; chosen = (chosen + 1) % names.length; for (const f of foods) { f.wait = f.k === chosen ? .55 + f.i * .09 : 0; if (f.k !== chosen) { f.tilt = 82 + (f.i % 3) * 6; f.fall = true; } }
+  }
+  const puffs = many(4, i => i / 4);
+  return (t, dt) => {
+    time = t; const s0 = spots[holy], since = t - broke;
+    spots.forEach((s, i) => { s.split += (s.want - s.split) * Math.min(1, dt * 9); s.shake = Math.max(0, s.shake - dt * 2.6); s.all.setAttribute('transform', s.shake ? `translate(${N(Math.sin(t * 60) * 5 * s.shake)} 0)` : ''); s.halves.forEach((h, j) => h.setAttribute('transform', `translate(${N((j ? 1 : -1) * s.split * 7)} ${N(s.split * 3)}) rotate(${N((j ? 1 : -1) * s.split * 21)} ${(j ? 1 : -1) * 34} 0)`)); s.g.style.cursor = i === holy ? '' : 'inherit'; s.smoke.innerHTML = i === holy && since > .5 ? puffs.map(p => { const v = (t * .32 + p) % 1; return `<path d="${oval(Math.sin(v * 5 + p * 9) * 9, -v * 62 - 6, 3 + v * 9, 2.5 + v * 6)}" fill="none" stroke="${INK}" stroke-width="1.6" opacity="${v < .15 ? v / .15 : 1 - v}"/>`; }).join('') : ''; });
+    for (const f of foods) {
+      const live = f.k === chosen && since > f.wait; f.look.setAttribute('visibility', live ? 'visible' : 'hidden');
+      if (live) { const guard = hits > 0 || s0.shake > 0, [hx, hy, side] = seat(f), tx = guard ? s0.x + (f.i - (seats - 1) / 2) * (wide ? 15 : 17) : hx, ty = guard ? -6 - (f.i % 2) * 24 : hy, dx = tx - f.x, v = Math.min(1, dt * (guard ? 7 : 3.4)); f.x += dx * v; f.y += (ty - f.y) * v; const walk = Math.abs(dx) > 3, bow = guard ? Math.sin(t * 22 + f.i) * 7 : walk ? Math.sin(t * 13 + f.i) * 13 : -side * 62 * ease((Math.sin(t * 1.5 - f.phase * .5) + .25) / .9), hop = walk ? -Math.abs(Math.sin(t * 13 + f.i)) * 7 : hy ? Math.sin(t * 2 + f.phase * 4) * 5 : 0; f.a += (bow - f.a) * Math.min(1, dt * 12); f.lift = hop; }
+      else if (f.k !== chosen) { f.lift = 0; f.a += (f.tilt - f.a) * Math.min(1, dt * 11); if (f.fall) { f.v = (f.v ?? 0) + dt * 620; f.y = Math.min(onShelf(f) ? f.y : -2 - (f.i % 2) * 3, f.y + (onShelf(f) ? 0 : f.v * dt)); if (f.y >= -5) { f.fall = false; f.v = 0; } } }
+      f.e.setAttribute('transform', `translate(${N(f.x)} ${N(f.y + (f.lift ?? 0))})`); f.turn.setAttribute('transform', `rotate(${N(f.a)}) ${Math.abs(f.a) > 70 ? `translate(${-f.f.lie * .8} 0)` : ''}`);
+    }
+  };
+  function onShelf(f) { return f.x > shelf - 40; }
+};
+
+/* ---------- 逆丧尸 ---------- */
+const BODY = { // 朝右站着的样子
+  duck: { art: line('M-6 -14L-8 0H-2M5 -14L4 0H10', 3) + path('M-17 -26Q-18 -13 -2 -12Q15 -12 15 -27Q15 -38 9 -44L12 -62Q14 -70 22 -68L31 -63L21 -60L19 -42Q22 -30 15 -20', C.brown, 2) + line('M-12 -28Q-4 -20 5 -25M-10 -34Q-5 -30 0 -32', 1.5), eye: [19, -64], x: 1, lie: -16, h: 70 },
+  chicken: { art: line('M-6 -12L-9 0M6 -12L8 0', 5, C.white) + line('M-6 -12L-9 0M6 -12L8 0', 1.4) + path('M-19 -24Q-20 -43 0 -44Q20 -43 19 -24Q15 -9 0 -9Q-15 -9 -19 -24Z', C.orange, 2) + path('M-15 -30Q-27 -30 -24 -19Q-16 -17 -13 -23M15 -30Q27 -30 24 -19Q16 -17 13 -23', C.orange, 1.8) + line('M-6 -34Q0 -38 6 -34', 1.4), lie: -14, h: 46 },
+  fish: { art: path('M-9 0Q-1 -6 0 -13Q-13 -27 -9 -46Q-4 -60 3 -62Q12 -53 12 -40Q12 -24 4 -13Q6 -5 13 -1Q2 -3 -9 0Z', C.steel, 2) + line('M-4 -26L6 -31M-6 -34L8 -39M-4 -20L4 -23', 1.8, C.leaf), eye: [3, -51], x: 1, lie: -11, h: 62 },
+};
+const LIVE = {
+  duck: line('M-3 -10L-4 0H2M5 -10V0H11', 2.4, C.orange) + path('M-23 -26Q-20 -9 0 -9Q17 -10 15 -25L14 -34Q20 -45 11 -48Q2 -49 3 -37Q3 -28 -6 -28Q-16 -27 -23 -26Z', C.white, 2) + path('M17 -42L29 -39L17 -36Z', C.orange, 1.6) + `<circle cx="12" cy="-42" r="1.8" fill="${INK}"/>` + line('M-12 -20Q-4 -14 5 -20', 1.5),
+  chicken: line('M-3 -10L-4 0H3M5 -10V0H11', 2.2, C.orange) + path('M-22 -36Q-22 -9 0 -9Q17 -10 15 -28L15 -38Q16 -47 9 -47Q2 -46 2 -36Q-4 -27 -12 -30Q-17 -32 -22 -36Z', '#efe3cc', 2) + path('M4 -46Q3 -53 8 -50Q11 -56 13 -50Q18 -52 14 -45Z', C.red, 1.5) + path('M15 -42L23 -39L15 -37Z', C.orange, 1.4) + path('M14 -36Q19 -34 16 -29Q12 -31 14 -36Z', C.red, 1.2) + `<circle cx="11" cy="-41" r="1.7" fill="${INK}"/>`,
+  fish: path('M-22 -4L-13 -12Q-2 -22 12 -14Q18 -10 19 -8Q12 1 -1 1Q-9 0 -13 -5L-23 -15Z', C.pink, 1.9) + `<circle cx="11" cy="-10" r="1.8" fill="${INK}"/>` + line('M3 -15Q-1 -8 3 -2', 1.3),
+};
+ROOMS['逆丧尸'] = (g, w) => {
+  const wide = w > 520, table = w * (wide ? .46 : .5), half = wide ? 104 : 74, top = -66, cab = w - (wide ? 66 : 44), pen = wide ? 74 : 50, tank = wide ? 168 : 0, door = 0;
+  g.append(svg('g', {}, path(box(cab - 40, -112, 80, 112), '#b98a55', 2.2) + line(`M${cab} -108V-4M${cab - 6} -60V-50M${cab + 6} -60V-50M${cab - 36} -108H${cab + 36}M${cab - 36} -5H${cab + 36}`, 1.8)));
+  const coop = svg('g', {}, line(`M${pen - 40} 0V-58H${pen + 40}V0M${pen - 40} -4H${pen + 40}`, 3) + many(7, i => line(`M${pen - 30 + i * 10} -58V-4`, 1.3)).join('')), far = svg('g'), mid = svg('g'), near = svg('g', { 'pointer-events': 'none' });
+  const pool = svg('g', {}, wide ? path(box(tank - 27, -52, 54, 52), '#a9c9bb', 2.2) + `<path d="M${tank - 26} -42q6.5 -5 13 0t13 0t13 0t13 0" fill="none" stroke="${INK}" stroke-width="1.6"/>` : path(box(pen + 48, -36, 40, 36), '#a9c9bb', 2) + line(`M${pen + 50} -28q4.5 -4 9 0t9 0t9 0t9 0`, 1.4)); const tx = wide ? tank : pen + 68;
+  const board = svg('g', {}, path(poly([[table - half + 14, top], [table - half + 8, 0]], false), '', 5) + path(poly([[table + half - 14, top], [table + half - 8, 0]], false), '', 5) + path(`M${table - half} ${top}H${table + half}L${table + half + 3} ${top + 17}` + many(8, i => `q${-(half * 2 + 6) / 16} 9 ${-(half * 2 + 6) / 8} 0`).join('') + 'Z', C.white, 2.2) + line(`M${table - half + 4} ${top + 9}H${table + half - 4}`, 1.4, C.red));
+  g.append(pool, far, board, coop, mid, near);
+  const plates = ['fish', 'chicken', 'duck', 'fish', 'chicken'].slice(0, wide ? 5 : 4), gap = half * 2 / plates.length; plates.forEach((k, i) => board.insertAdjacentHTML('beforeend', path(oval(table - half + gap * (i + .5), top - 3, gap * .43, 4), C.white, 1.8)));
+  const make = (kind, i, home) => { const b = BODY[kind], e = svg('g', { class: 'hit' }, `<rect x="-24" y="${-b.h - 6}" width="50" height="${b.h + 8}" fill="transparent"/><g>${b.art}${b.eye ? `<circle cx="${b.eye[0]}" cy="${b.eye[1]}" r="3" fill="#fff" stroke="${INK}" stroke-width="1.2"/>` : ''}<g class="bite"></g></g>`), z = { kind, i, e, b, turn: e.children[1], bite: e.querySelector('.bite'), home, x: home[0], y: home[1], a: -84, state: 'dish', since: 0, dir: 1, visitor: i < 0 }; mid.append(e); e.addEventListener('click', ev => { if (z.state !== 'walk') return; ev.stopPropagation(); z.marked = true; }); return z; };
+  const guest = make('duck', -1, [-40, 0]); guest.state = 'walk'; guest.a = 0; const all = [guest, ...plates.map((k, i) => make(k, i, [table - half + gap * (i + .5) + BODY[k].lie * -.9 - (k === 'chicken' ? 0 : -4), top - 6]))];
+  const homes = { duck: [pen - 17, -5], chicken: [pen + 19, -5], fish: [tx, wide ? -14 : -9] }, live = Object.entries(LIVE).map(([kind, art]) => { const e = svg('g', {}, `<g>${art}</g>`); (kind === 'fish' ? pool : far).append(e); return { kind, e, turn: e.firstChild, x: homes[kind][0], y: homes[kind][1], home: homes[kind], dir: 1, prey: null }; });
+  const man = svg('g', {}, '<g></g>'); near.append(man); let up = true, mx = cab, my = -112, calmFor = 0;
+  const person = (sit, t) => { const kick = Math.sin(t * 9) * 5, arm = Math.sin(t * 11) * 4; return (sit ? line(`M-7 -3L${N(-11 + kick)} 14L${N(-8 + kick * 1.6)} 27M7 -3L${N(11 - kick)} 14L${N(14 - kick * 1.6)} 27`, 7) : line(`M-5 -34L${N(-6 + kick)} 0H${N(-1 + kick)}M5 -34L${N(6 - kick)} 0H${N(11 - kick)}`, 7)) + `<g transform="translate(0 ${sit ? 0 : -34})">` + path('M-13 2Q-15 -30 -8 -38H8Q15 -30 13 2Z', C.white, 2) + line('M0 -36V1M-9 -14H-4', 1.5) + (sit ? path(`M-10 -33L-21 ${N(-44 + arm)}L-15 ${N(-55 + arm)}L-9 ${N(-52 + arm)}L-13 -44L-5 -34Z`, C.white, 1.8) + path(`M10 -33L21 ${N(-44 - arm)}L15 ${N(-55 - arm)}L9 ${N(-52 - arm)}L13 -44L5 -34Z`, C.white, 1.8) : path('M-12 -34L-18 -10L-11 -8L-7 -26Z', C.white, 1.8) + path('M12 -34L18 -10L11 -8L7 -26Z', C.white, 1.8)) + path(oval(0, -50, 10.5, 12), C.skin, 2) + path('M-11 -52Q-12 -65 0 -65Q12 -65 11 -52Q5 -58 -11 -52Z', INK, 1) + `<circle cx="-4" cy="-50" r="1.5" fill="${INK}"/><circle cx="4" cy="-50" r="1.5" fill="${INK}"/>` + (sit ? `<path d="${oval(0, -43.5, 2.6, 3.2)}" fill="${INK}"/>` : line('M-3 -44Q0 -42 3 -44', 1.4)) + '</g>'; };
+  return (t, dt) => {
+    const active = all.filter(z => z.state === 'walk'); calmFor = active.length ? 0 : calmFor + dt;
+    for (const z of all) {
+      z.since += dt; let hop = 0;
+      if (z.state === 'walk') {
+        const place = cab - 54 - (z.visitor ? 0 : z.i + 1) * (wide ? 25 : 17), dx = place - z.x, fast = wide ? 46 : 36; if (z.y < -1) { z.vy = (z.vy ?? -130) + dt * 520; z.y = Math.min(0, z.y + z.vy * dt); z.x += dt * 40; } else z.vy = undefined;
+        if (z.y >= -1) { const wild = Math.abs(dx) < 4; if (!wild) z.x += Math.sign(dx) * Math.min(Math.abs(dx), fast * dt); z.dir = wild ? 1 : Math.sign(dx); z.a += ((wild ? Math.sin(t * 9 + z.i * 2) * 9 : Math.sin(t * 8 + z.i) * 13) - z.a) * Math.min(1, dt * 14); hop = -Math.abs(Math.sin(t * (wild ? 5 : 8) + z.i * 1.3)) * (wild ? 24 : 6); } else z.a += (0 - z.a) * Math.min(1, dt * 9);
+        for (const o of all) if (o.state === 'dish' && !o.visitor && z.y > -4 && Math.abs(o.home[0] - z.x) < 10) { o.state = 'wake'; o.since = 0; }
+      } else if (z.state === 'wake') { z.a += (Math.sin(t * 40) * 9 - 60 * (1 - ease(z.since / .7)) - z.a) * Math.min(1, dt * 16); if (z.since > .8) { z.state = 'walk'; z.vy = -130; } }
+      else if (z.state === 'down') { z.a += (-88 * z.dir * z.dir - z.a) * Math.min(1, dt * 12); if (!z.visitor || 1) z.y += (0 - z.y) * Math.min(1, dt * 12); if (z.since > .4 && !z.bite.innerHTML) z.bite.innerHTML = `<path d="M-19 -33q7 2 6 7q7 0 5 6q5 3 1 8l-14 1Z" fill="${C.pink}" stroke="${INK}" stroke-width="1.6"/>`; }
+      else if (z.state === 'carried') { const k = ease(z.since / .7); z.x = z.from[0] + (z.home[0] - z.from[0]) * k; z.y = z.from[1] + (z.home[1] - z.from[1]) * k - Math.sin(k * Math.PI) * 50; z.a += (-84 - z.a) * dt * 9; if (k >= 1) { z.state = 'dish'; z.bite.innerHTML = ''; z.dir = 1; } }
+      z.e.setAttribute('transform', `translate(${N(z.x)} ${N(z.y + hop)}) scale(${z.dir < 0 ? -1 : 1} 1)`); z.turn.setAttribute('transform', `rotate(${N(z.a)}) ${z.a < -50 ? `translate(${-z.b.lie * -.7} 0)` : ''}`); z.e.style.cursor = z.state === 'walk' ? '' : 'inherit';
+    }
+    for (const a of live) { // 同种的活物跑过去咬一口
+      if (!a.prey) { a.prey = all.find(z => z.marked && z.kind === a.kind && z.state === 'walk') ?? null; if (a.prey) (a.kind === 'fish' ? near : near).append(a.e); }
+      const z = a.prey, goal = z ? [z.x - 26 * (z.x > a.x ? 1 : -1), a.kind === 'fish' ? -30 : 0] : a.home, dx = goal[0] - a.x, d = Math.abs(dx), run = d > 5; if (run) { a.x += Math.sign(dx) * Math.min(d, dt * 330); a.dir = Math.sign(dx); } a.y += (goal[1] - a.y) * Math.min(1, dt * 8); let lift = run ? -Math.abs(Math.sin(t * 17)) * (a.kind === 'fish' ? 26 : 11) : a.kind === 'fish' ? Math.sin(t * 2) * 2.5 : 0, tilt = run ? Math.sin(t * 17) * 10 : 0;
+      if (z && !run) { a.dir = z.x > a.x ? 1 : -1; a.bite = (a.bite ?? 0) + dt; tilt = a.bite < .35 ? 24 : 0; if (a.bite > .2 && z.state === 'walk') { z.state = 'down'; z.since = 0; z.marked = false; } if (a.bite > .55) { a.bite = 0; a.prey = null; } } else if (!z && !run) { a.dir = Math.sin(t * .5 + a.home[0]) > 0 ? 1 : -1; if (a.kind !== 'fish') tilt = Math.max(0, Math.sin(t * 2.3 + a.home[0])) * 16; const nest = a.kind === 'fish' ? pool : far; if (a.e.parentNode !== nest) nest.append(a.e); }
+      const cramped = a.kind === 'fish' && !z && !run ? wide ? .95 : .7 : 1; a.e.setAttribute('transform', `translate(${N(a.x)} ${N(a.y + lift)}) scale(${a.dir * cramped} ${cramped})`); a.turn.setAttribute('transform', `rotate(${N(tilt)})`);
+    }
+    // 人：有逆丧尸就蹲在柜子上，都倒下了才下来收拾
+    if (active.length) { if (!up && !all.some(z => z.state === 'walk' && z.visitor && z.x < 20)) up = true; } else if (calmFor > 1.2) up = false;
+    const down = all.filter(z => z.state === 'down'), goal = up ? cab : down.length ? down.reduce((a, z) => Math.abs(z.x - mx) < Math.abs(a.x - mx) ? z : a).x + 16 : table + half + (wide ? 34 : 16), dx = goal - mx; let walking = Math.abs(dx) > 3; if (walking) mx += Math.sign(dx) * Math.min(Math.abs(dx), dt * (up ? 260 : 80)); my += ((up && mx > cab - 60 ? -112 : 0) - my) * Math.min(1, dt * 8);
+    if (!up && !walking && down.length) { const z = down.find(z => Math.abs(z.x + 16 - mx) < 8); if (z) { z.state = 'carried'; z.since = 0; z.from = [z.x, z.y]; } }
+    if (calmFor > 9 && all.every(z => z.state === 'dish')) { guest.state = 'walk'; guest.x = -40; guest.y = 0; guest.a = 0; }
+    man.setAttribute('transform', `translate(${N(mx + (up ? Math.sin(t * 31) * 1.1 : 0))} ${N(my)})`); man.firstChild.innerHTML = person(my < -60, walking || up ? t : 0);
+  };
+};
+
+/* ---------- 人 ---------- */
+// arm：左右手往外抬的角度；step：迈步；mood：嘴
+function human({ coat = C.white, hair = INK, legs = INK, size = 1, step = 0, arms = [14, 14], mood = 'flat', shades = false, bow = 0 } = {}) {
+  const limb = (s, a) => `<g transform="translate(${s * 11} -64) rotate(${N(-s * a)})">${path('M-3.5 0Q0 -4 3.5 0L3 25H-3Z', coat, 1.8)}<circle cy="27" r="3.4" fill="${C.skin}" stroke="${INK}" stroke-width="1.5"/></g>`;
+  return `<g transform="scale(${size})">` + line(`M-5 -34L${N(-6 + step)} 0H${N(-1 + step)}M5 -34L${N(6 - step)} 0H${N(11 - step)}`, 7, legs) + `<g transform="translate(0 -30) rotate(${bow}) translate(0 30)">` + limb(-1, arms[0]) + limb(1, arms[1]) + path('M-13 -30Q-15 -64 -8 -71H8Q15 -64 13 -30Z', coat, 2) + path(oval(0, -83, 10.5, 12), C.skin, 2) + path('M-11 -85Q-12 -98 0 -98Q12 -98 11 -85Q5 -91 -11 -85Z', hair, 1)
+    + (shades ? path('M-10 -86H-1V-81Q-5 -78 -9 -81ZM1 -86H10L9 -81Q5 -78 1 -81Z', INK, 1) : `<circle cx="-4" cy="-83" r="1.5" fill="${INK}"/><circle cx="4" cy="-83" r="1.5" fill="${INK}"/>`) + line(mood === 'happy' ? 'M-4 -78Q0 -73 4 -78' : mood === 'sad' ? 'M-3 -76Q0 -79 3 -76' : 'M-3 -77H3', 1.4) + '</g></g>';
+}
+// 拖动：换算成房里的坐标；没有拖远就算点了一下
+function drag(e, stage, { grab, move, drop, tap }) {
+  e.style.touchAction = 'none'; let from = null, far = false;
+  const pt = ev => { const m = stage.getScreenCTM().inverse(); return [ev.clientX * m.a + m.e, ev.clientY * m.d + m.f]; };
+  e.addEventListener('pointerdown', ev => { if (grab && !grab()) return; from = pt(ev); far = false; e.setPointerCapture(ev.pointerId); });
+  e.addEventListener('pointermove', ev => { if (!from) return; const p = pt(ev); if (Math.hypot(p[0] - from[0], p[1] - from[1]) > 4) far = true; if (far) move(p); });
+  for (const k of ['pointerup', 'pointercancel']) e.addEventListener(k, () => { if (!from) return; from = null; drop?.(); if (!far) tap?.(); });
+  e.addEventListener('click', ev => ev.stopPropagation());
+}
+
+/* ---------- 圣光瘟疫 ---------- */
+ROOMS['圣光瘟疫'] = (g, w) => {
+  const wide = w > 520, R = wide ? 118 : 64, id = 'dark' + Math.round(w), pot = col => path('M-12 -18H12L9 0H-9Z', col, 1.9) + path(box(-14, -23, 28, 6, 2), col, 1.8);
+  const leaf = (x, y, a, z, col) => `<g transform="translate(${x} ${y}) rotate(${a}) scale(${z})">${path('M0 0Q-8 -10 0 -24Q8 -10 0 0Z', col, 1.7) + line('M0 -3V-17', 1.1)}</g>`, bloom = (x, y, z, col) => at(x, y, z, many(6, i => `<g transform="rotate(${i * 60})">${path(oval(0, -7, 4, 6), col, 1.6)}</g>`).join('') + path(oval(0, 0, 4), C.orange, 1.6));
+  // 每样东西：k 从 0（病着、枯着）到 1（好了）
+  const ART = {
+    fern: k => line(`M0 -20Q${N(9 * (1 - k))} -44 ${N(24 * (1 - k))} ${N(-38 - 28 * k)}`, 3, k > .5 ? C.leaf : '#8a6b45') + leaf(3, -34, 64 - 14 * k, .5 + k * .5, k > .5 ? C.leaf : '#a88a5c') + leaf(-1, -30, -110 + 60 * k, .5 + k * .5, k > .5 ? C.leaf : '#a88a5c') + (k > .3 ? bloom(24 * (1 - k), -38 - 28 * k, k, C.white) : path(oval(26, -34, 4, 5), '#a88a5c', 1.5)) + pot(C.orange),
+    rose: k => [-1, 0, 1].map(s => line(`M0 -20Q${s * 6} -36 ${N(s * (12 + 7 * (1 - k)))} ${N(-34 - (s ? 12 : 26) * k)}`, 2.4, k > .5 ? C.leaf : '#8a6b45') + (k > .3 ? bloom(s * (12 + 7 * (1 - k)), -34 - (s ? 12 : 26) * k, .8 * k, C.pink) : path(oval(s * 19, -31, 3.5, 4.5), '#a88a5c', 1.4))).join('') + pot('#b9b8ab'),
+    lame: (k, t) => (k < .6 ? line('M-19 -52L-23 0M-24 -52H-14', 3.4, C.brown) : '') + human({ coat: '#b9c4b4', arms: k > .6 ? [150 + Math.sin(t * 5) * 14, 150 - Math.sin(t * 5) * 14] : [30, 8], mood: k > .6 ? 'happy' : 'sad', bow: k > .6 ? 0 : -7, shades: k > .95 }) + (k < .6 ? path('M-11 -94L10 -90L11 -84L-11 -88Z', C.white, 1.5) + path(box(3, -20, 7, 17, 2), C.white, 1.6) + line('M3 -14H10M3 -9H10', 1.1) : ''),
+    cat: (k, t) => k < .5 ? path('M-22 0Q-25 -14 -6 -15Q14 -16 20 -7Q24 0 18 0Z', '#c9a06c', 1.9) + path('M9 -8Q8 -18 13 -21L15 -16H20L23 -21Q28 -12 24 -6Q16 -1 9 -8Z', '#c9a06c', 1.8) + line('M13 -10L16 -8M16 -10L13 -8M20 -10L23 -8M23 -10L20 -8M-20 -3Q-32 -3 -30 -10', 1.5) : line(`M-14 -10Q-26 -14 ${N(-24 + Math.sin(t * 4) * 5)} -36`, 4.5) + path('M-15 0Q-19 -24 0 -26Q14 -24 12 0Z', '#c9a06c', 1.9) + path('M-8 -28Q-11 -40 -6 -46L-2 -40H7L11 -46Q17 -34 12 -27Q2 -20 -8 -28Z', '#c9a06c', 1.8) + line('M-3 -34Q-1 -37 1 -34M6 -34Q8 -37 10 -34M2 -30H5', 1.4),
+    bed: (k, t) => line('M-42 -34V-4M42 -22V-4', 3.6) + path(oval(-40, -4, 4), C.dark, 1.6) + path(oval(40, -4, 4), C.dark, 1.6) + path(box(-44, -24, 88, 8), C.steel, 2) + (k > .02 ? `<g transform="translate(-18 ${N(4 - k * 2)}) rotate(${N(-78 * (1 - ease(k * 1.3)))} 0 -26)"><g transform="translate(0 7)"><clipPath id="sit${Math.round(w)}"><rect x="-40" y="-120" width="80" height="88"/></clipPath><g clip-path="url(#sit${Math.round(w)})">${human({ coat: '#dfe3d6', arms: k > .9 ? [150 + Math.sin(t * 6) * 16, 20] : [10, 10], mood: 'happy' })}</g></g></g>` + path('M-34 -24Q-30 -38 -6 -36Q20 -38 42 -28V-22H-34Z', C.white, 2) : path('M-43 -24Q-42 -40 -30 -38Q-22 -34 -8 -38Q18 -36 30 -34Q40 -40 42 -24Z', C.white, 2) + line('M-24 -34Q-20 -28 -22 -25M2 -36Q6 -30 4 -25M26 -33Q24 -28 27 -25', 1.3)),
+  };
+  const far = svg('g'), beings = svg('g'), rays = svg('g', { 'pointer-events': 'none' }), set = [];
+  g.append(far, beings);
+  const add = (kind, x, lit, art) => { const e = svg('g', { class: 'hit' }, `<rect x="${kind === 'bed' ? -46 : -26}" y="-100" width="${kind === 'bed' ? 92 : 52}" height="104" fill="transparent"/><g></g>`), o = { kind, x, home: x, y: 0, k: lit ? 1 : 0, lit, sum: 0, e, art, body: e.lastChild, first: lit, held: false, hop: 0 }; beings.append(e); set.push(o); drag(e, g, { grab: () => !o.away, move: p => { o.held = true; o.x = clamp(p[0], 16, w - 16); o.y = clamp(p[1] + 34, -46, 0); }, drop: () => { o.held = false; }, tap: () => { o.hop = 1; } }); return o; };
+  const folk = [[wide ? 62 : 34, { coat: C.pink, hair: C.brown }], [wide ? 108 : 66, { coat: C.green, hair: INK, size: .74 }]]; folk.forEach(([x, look], i) => add('folk', x, true, (k, t) => human({ ...look, arms: [20 + Math.sin(t * 2 + i) * 8, 20 - Math.sin(t * 2 + i) * 8], mood: 'happy' })));
+  for (const [kind, x] of wide ? [['fern', .39], ['lame', .52], ['rose', .645], ['cat', .755], ['bed', .905]] : [['fern', .41], ['lame', .55], ['rose', .68], ['bed', .86]]) add(kind, w * x, false, ART[kind]);
+  // 屋里没开灯，只有他们亮着
+  g.append(svg('g', { 'pointer-events': 'none' }, `<mask id="${id}" maskUnits="userSpaceOnUse" x="-50" y="-900" width="${w + 100}" height="${wide ? 980 : 917}"><rect x="-50" y="-900" width="${w + 100}" height="${wide ? 980 : 917}" fill="#fff"/><g></g></mask><rect x="-50" y="-900" width="${w + 100}" height="${wide ? 980 : 917}" fill="#1f2a28" opacity=".74" mask="url(#${id})"/>`), rays); const holes = g.querySelector('mask g'); let full = 0;
+  const light = (o, x) => o.k > .5 && !o.away ? Math.max(0, 1 - Math.abs(o.x - x) / R) : 0;
+  return (t, dt) => {
+    const cured = set.every(o => o.k >= 1); full = cured ? full + dt : 0; if (full > 13) { full = 0; for (const o of set) if (!o.first) { o.away = 1; } } let spots = '', beams = '';
+    for (const o of set) {
+      if (o.away) { const goal = o.away === 1 ? -70 : o.home, d = goal - o.x; o.x += Math.sign(d) * Math.min(Math.abs(d), dt * 190); o.y = -Math.abs(Math.sin(t * 11 + o.home)) * (o.kind === 'bed' ? 0 : 9); if (Math.abs(d) < 1) { if (o.away === 1) { o.away = 2; o.k = 0; o.lit = false; o.sum = 0; } else { o.away = 0; o.y = 0; } } }
+      else {
+        if (!o.held) o.y += (0 - o.y) * Math.min(1, dt * 13); if (o.k < 1 && !o.lit) { const sum = set.reduce((a, q) => a + (q === o ? 0 : light(q, o.x)), 0), need = o.kind === 'bed' ? 1.9 : .12; o.sum = sum > need ? o.sum + dt : Math.max(0, o.sum - dt); if (o.sum > .5) o.lit = true; } // 刚死的人要足够亮才救得回来
+        if (o.lit) o.k = Math.min(1, o.k + dt * .8);
+      }
+      o.hop = Math.max(0, o.hop - dt * 2.4); const y = o.y - Math.sin(o.hop * Math.PI) * 16; o.e.setAttribute('transform', `translate(${N(o.x)} ${N(y)})`); const quick = o.k > 0 && o.k < 1 || ['folk', 'lame', 'cat', 'bed'].includes(o.kind) && o.k >= .5; if (quick || o.drawn !== o.k) { o.body.innerHTML = o.art(o.k, t); o.drawn = o.k; }
+      if (o.k > 0 && !(o.away === 2)) { const cx = o.x, cy = y - (o.kind === 'cat' ? 22 : o.kind === 'bed' ? 44 : 46), r = R * ease(o.k) * (1 + Math.sin(t * 1.3 + o.home) * .025); for (const [z, a] of [[1, .42], [.72, .55], [.44, 1]]) spots += `<circle cx="${N(cx)}" cy="${N(cy)}" r="${N(r * z)}" fill="#000" opacity="${a}"/>`; beams += many(14, i => { const a = i / 14 * TURN + t * .16, u = Math.cos(a), v = Math.sin(a), p = r * (i % 2 ? .52 : .6), q = r * (i % 2 ? .68 : .86); const mx = cx + u * (p + q) / 2; return cy + v * q > -3 || set.some(c => c !== o && c.k > .5 && Math.abs(c.x - mx) < R * .42) ? '' : `M${N(cx + u * p)} ${N(cy + v * p)}L${N(cx + u * q)} ${N(cy + v * q)}`; }).join(''); }
+    }
+    holes.innerHTML = spots; rays.innerHTML = line(beams, 2.2, '#fbf7e6');
+  };
+};
+const TURN = Math.PI * 2;
+
+/* ---------- 死亡上帝 ---------- */
+ROOMS['死亡上帝'] = (g, w, high) => {
+  const wide = w > 520, lampX = w * (wide ? .47 : .5), clock = [w * (wide ? .13 : .14), -138], tally = [w * (wide ? .8 : .8), -138], id = 'night' + Math.round(w);
+  const dead = {}, order = []; let time = 0, power = 0, casting = 0, people = 8231046517, grew = 0; // dead：什么死了，还剩多久
+  const kill = what => { if (dead[what]) { delete dead[what]; order.splice(order.indexOf(what), 1); return; } dead[what] = 10; order.push(what); if (order.length > 2) delete dead[order.shift()]; casting = 1.1; grew = Math.min(1, grew + .34); }; // 力量有限：同时只撑得住两件，第三件会顶掉最早的那件
+  const wall = svg('g'), things = svg('g'), lamp = svg('g', { class: 'hit' }), god = svg('g', { 'pointer-events': 'none' }); g.append(wall, things);
+  const dial = svg('g', { class: 'hit', transform: `translate(${clock[0]} ${clock[1]})` }, path(oval(0, 0, 20), C.white, 2.4) + many(12, i => { const a = i / 12 * TURN; return line(`M${N(Math.cos(a) * 14)} ${N(Math.sin(a) * 14)}L${N(Math.cos(a) * 17)} ${N(Math.sin(a) * 17)}`, 1.5); }).join('') + '<g></g>'), board = svg('g', { transform: `translate(${tally[0]} ${tally[1]}) scale(${wide ? 1 : .84})` }, path(box(-66, -15, 132, 30, 3), C.dark, 2.2) + many(10, i => path(box(-61 + i * 12.3, -10, 11, 20, 1.5), C.white, 1.2, 0)).join('') + `<g font-family="SimHei, 'Heiti SC', sans-serif" font-size="15" text-anchor="middle" fill="${INK}">${many(10, i => `<text x="${-55.5 + i * 12.3}" y="5.4"></text>`).join('')}</g>`); wall.append(dial, board); const digits = [...board.querySelectorAll('text')];
+  lamp.innerHTML = `<rect x="-30" y="-175" width="60" height="60" fill="transparent"/>` + line('M0 -900V-158', 2.2) + path('M-7 -158H7L24 -136H-24Z', C.red, 2.1) + path('M-9 -135a9 8 0 0 0 18 0Z', '#fff6da', 1.8); lamp.setAttribute('transform', `translate(${lampX} 0)`); wall.append(lamp);
+  // 花、果树、摇篮
+  const flower = col => many(5, i => `<g transform="translate(0 -44) rotate(${i * 72})">${path(oval(0, -7.5, 5, 7), col, 1.6)}</g>`).join('') + path(`${oval(0, -44, 4)}`, C.tan, 1.5), soil = path('M-13 -17H13L10 0H-10Z', C.orange, 1.9) + path(box(-15, -22, 30, 6, 2), C.orange, 1.8);
+  const KIND = {
+    flower: o => `<g class="up">${line('M0 -20V-40M0 -26Q-10 -28 -12 -36M0 -24Q10 -26 12 -32', 2.4, C.leaf) + flower(o.col)}</g>` + soil,
+    apple: () => line('M0 -16V-52M0 -38L-12 -54M0 -36L13 -52', 4, C.brown) + path('M-30 -52Q-36 -76 -14 -82Q2 -96 20 -82Q38 -74 29 -54Q14 -42 0 -48Q-16 -42 -30 -52Z', C.leaf, 2.1) + [[-17, -62], [15, -68]].map(p => path(oval(...p, 5), C.red, 1.6)).join('') + path('M-16 -18H16L12 0H-12Z', '#b9b8ab', 1.9),
+    crib: () => line('M-26 -2Q0 9 26 -2', 3.4) + path('M-27 -30H27L22 -6H-22Z', '#c98f58', 2) + line('M-14 -30V-6M0 -30V-6M14 -30V-6', 1.4),
+    baby: () => path('M-15 -30Q-14 -40 0 -39Q18 -39 20 -30Z', C.white, 1.8) + path(oval(-11, -39, 7.5), C.skin, 1.8) + line('M-14 -39Q-13 -41 -11.500 -39M-9 -39Q-8 -41 -6.500 -39M-11 -35.500H-9M-11 -46Q-8 -50 -10 -51', 1.2),
+    fruit: () => line('M0 -9Q1 -14 5 -15', 1.8) + path('M0 -10Q-9 -14 -9 -5Q-8 3 0 1Q8 3 9 -5Q9 -14 0 -10Z', C.red, 1.9),
+  };
+  const items = []; const put = (kind, x, y = 0, more = {}) => { const o = { kind, x, y, f: 0, a: 0, seed: items.length * 1.7, ...more }; o.e = svg('g', kind === 'fruit' ? { class: 'hit' } : {}, (kind === 'fruit' ? '<rect x="-15" y="-22" width="30" height="30" fill="transparent"/>' : '') + KIND[kind](o)); things.append(o.e); items.push(o); return o; };
+  const cols = [C.pink, C.white, C.red, C.pink, C.white]; (wide ? [.06, .13, .41, .585, .95] : [.07, .47, .95]).forEach((x, i) => put('flower', w * x, 0, { col: cols[i], grow: i % 3 ? 1 : .6 })); const tree = put('apple', w * (wide ? .255 : .26)); const cribs = wide ? [.68, .775, .87] : [.645, .8]; cribs.forEach(x => { put('baby', w * x, 0, { rock: x * 9 }); put('crib', w * x, 0, { rock: x * 9 }); });
+  const fruit = put('fruit', tree.x + 3, -52), pages = { light: lamp, time: dial, weight: fruit.e }; for (const k in pages) pages[k].addEventListener('click', ev => { ev.stopPropagation(); kill(k); });
+  g.append(god, svg('rect', { x: -50, y: -900, width: w + 100, height: wide ? 980 : 917, fill: '#1c1f24', opacity: 0, 'pointer-events': 'none', class: 'night' })); const night = g.querySelector('.night'); let gx = w * .3, dir = 1, stop = 0, goal = 0, local = 0, dim = 0, fv = 0;
+  const tour = items.filter(o => o.kind === 'flower' || o.kind === 'crib').sort((a, b) => a.x - b.x);
+  // 他：黑袍、骷髅脸，系着围裙，拎着洒水壶
+  const figure = (t, walk, pour, cast) => { const s = walk ? Math.sin(t * 7) * 3 : 0; return path(`M-21 0Q-22 -52 -15 -72Q-14 -100 2 -101Q17 -99 16 -72Q23 -50 ${N(23 + s)} 0Q14 -5 8 0Q0 -5 -7 0Q-14 -5 -21 0Z`, '#34302f', 2.2) + path('M-9 -62H12L16 -14Q3 -9 -12 -14Z', C.pink, 1.9) + [[-3, -46], [7, -36], [-4, -26], [8, -20]].map(p => path(oval(...p, 2.6), C.white, 1)).join('') + path('M-8 -84Q-8 -96 4 -96Q15 -95 14 -84Q14 -78 11 -77V-71H-2V-77Q-7 -78 -8 -84Z', C.white, 1.9) + `<circle cx="1" cy="-84" r="3" fill="${INK}"/><circle cx="10" cy="-84" r="2.8" fill="${INK}"/>` + line('M2 -76V-72M5.500 -76V-72M9 -76V-72', 1.1)
+    + (cast ? `<g transform="translate(10 -62) rotate(-52)">${path('M-2 -6Q14 -6 24 -4V5Q12 8 -2 7Z', '#34302f', 1.9) + line('M25 0H36M25 -2L31 -6M25 3L30 6', 3, INK) + line('M25 0H36M25 -2L31 -6M25 3L30 6', 1.6, C.white)}</g>` : `<g transform="translate(10 -60) rotate(${pour ? 16 : 34})">${path('M-2 -6Q14 -6 24 -4V5Q12 8 -2 7Z', '#34302f', 1.9)}<g transform="translate(27 2) rotate(${pour ? 12 : -34})">${path('M-7 -2H9V15H-7Z', C.green, 1.9) + path('M9 10L22 -1L25 2L9 15Z', C.green, 1.7) + line('M-5 -2Q1 -13 7 -2', 2.2)}</g></g>`); };
+  return (t, dt) => {
+    time = t; for (const k in dead) if ((dead[k] -= dt) <= 0) { delete dead[k]; order.splice(order.indexOf(k), 1); } if (!dead.time) { local += dt; people += dt * 2.6; } casting = Math.max(0, casting - dt); grew = Math.max(0, grew - dt * .02);
+    const target = tour[goal], at0 = target.x - 44 * dir, d = at0 - gx, walk = !casting && Math.abs(d) > 2 && !stop; if (walk) gx += Math.sign(d) * Math.min(Math.abs(d), dt * 34); else if (!casting) { stop += dt; if (stop > 2.6) { stop = 0; const n = goal + dir; if (n < 0 || n >= tour.length) dir = -dir; goal = clamp(goal + dir, 0, tour.length - 1); } } const pour = stop > .3 && stop < 2.1 && target.kind === 'flower'; if (pour) target.grow = Math.min(1.25, target.grow + dt * .16);
+    dim += ((dead.light ? .68 : 0) - dim) * Math.min(1, dt * 7); night.setAttribute('opacity', N(dim * 100) / 100); lamp.lastChild.setAttribute('fill-opacity', 1); const free = !!dead.weight;
+    dial.lastChild.innerHTML = `<g transform="rotate(${N(local * 6)})">${line('M0 3V-13', 2)}</g><g transform="rotate(${N(local * .5 + 40)})">${line('M0 2V-9', 3)}</g><circle r="2.4" fill="${C.red}"/>`; const s = String(Math.floor(people)).padStart(10, '0'); digits.forEach((e, i) => { if (e.textContent !== s[i]) e.textContent = s[i]; });
+    for (const o of items) {
+      if (!dead.time) o.f += ((free ? 1 : 0) - o.f) * Math.min(1, dt * (free ? 1.1 : 5)); const lift = o.kind === 'baby' ? 66 : o.kind === 'fruit' ? 34 : 34 + (o.seed * 13) % 34, b = Math.sin(local * 1.1 + o.seed) * 7 * o.f, turn = o.f * Math.sin(local * .5 + o.seed) * (o.kind === 'apple' ? 9 : 26), rock = o.rock ? Math.sin(local * 1.8 + o.rock) * 5 * (1 - o.f) : 0; if (o.kind === 'fruit') { if (!free && !dead.time) o.fall = Math.min(0, (o.fall ?? 0) + (fv += dt * 320) * dt); }
+      o.e.setAttribute('transform', `translate(${N(o.x + o.f * Math.sin(local * .4 + o.seed * 2) * 9)} ${N(o.y - lift * o.f + b)}) rotate(${N(turn + rock)} 0 ${o.f > .1 ? -24 : 0})`); if (o.kind === 'flower') o.e.querySelector('.up').setAttribute('transform', `translate(0 ${N(-20 + 20 * o.grow)}) scale(${N(o.grow * 100) / 100})`); if (o.kind === 'flower' && o.grow > 1 && !pour) o.grow -= dt * .012;
+    }
+    let drops = ''; if (pour) for (let i = 0; i < 6; i++) { const v = (t * 1.5 + i / 6) % 1; drops += free ? `<circle cx="${N(50 + v * 26 + i)}" cy="${N(-56 - v * 26 + (i % 3) * 7)}" r="2.4" fill="${C.white}" stroke="${INK}" stroke-width="1.2"/>` : line(`M${N(48 + v * 7 + (i % 3) * 3)} ${N(-52 + v * 26)}v5`, 1.7, C.white); }
+    const big = 1 + grew * .22; god.setAttribute('transform', `translate(${N(gx)} ${N(walk ? -Math.abs(Math.sin(t * 7)) * 2 : 0)}) scale(${N(dir * big * 100) / 100} ${N(big * 100) / 100})`); god.innerHTML = figure(t, walk, pour, casting > 0) + drops;
+  };
+};
+
+/* ---------- 还没有专门画过的 ---------- */
+// 盖着布的东西，围着隔离栏，旁边有人记录。形状按名字变；戳它一下，布底下会动
+const plain = name => (g, w) => {
+  let n = 7; for (const ch of name) n = (n * 31 + ch.codePointAt(0)) % 99991; seed = n + 1; const x = w * .5, a = 34 + rnd() * 26, h = 62 + rnd() * 46, k = 2 + Math.floor(rnd() * 3), bumps = many(k, i => [(-a * .7) + (a * 1.4) * i / (k - 1), h * (.72 + rnd() * .28)]), post = px => path(box(px - 3, -44, 6, 44), C.white, 1.8) + line(`M${px - 3} -34H${px + 3}M${px - 3} -20H${px + 3}`, 4, C.red) + path(oval(px, -47, 5), C.red, 1.7);
+  const cloth = q => { let d = `M${N(-a - 10)} 0Q${N(-a - 4)} ${N(-h * .5)} ${N(bumps[0][0] - 9)} ${N(-bumps[0][1] * .92)}`; bumps.forEach(([u, v], i) => { const y = v + q * Math.sin(i * 2 + q * 9) * 9; d += `Q${N(u)} ${N(-y - 9)} ${N(u + 9)} ${N(-y * .93)}`; if (bumps[i + 1]) d += `Q${N((u + bumps[i + 1][0]) / 2)} ${N(-Math.min(v, bumps[i + 1][1]) * .74)} ${N(bumps[i + 1][0] - 9)} ${N(-bumps[i + 1][1] * .92)}`; }); return path(d + `Q${N(a + 6)} ${N(-h * .4)} ${N(a + 12)} 0` + many(6, () => `q${N(-(a * 2 + 22) / 12)} -7 ${N(-(a * 2 + 22) / 6)} 0`).join('') + 'Z', '#d9d5c4', 2.2) + line(bumps.map(([u, v]) => `M${N(u - 3)} ${N(-v * .8)}Q${N(u - 9)} ${N(-v * .4)} ${N(u - 5)} -10`).join(''), 1.4); };
+  g.append(svg('g', {}, path(box(x - a - 26, -9, a * 2 + 52, 9), '#b9b8ab', 2))); const e = svg('g', { class: 'hit', transform: `translate(${x} -9)` }); g.append(e); const gap = a + 58; g.append(svg('g', { 'pointer-events': 'none' }, [-1, 0, 1].map(s => post(x + s * gap)).join('') + line(`M${N(x - gap + 3)} -36q${N(gap / 2 - 3)} 13 ${N(gap - 6)} 0M${N(x + 3)} -36q${N(gap / 2 - 3)} 13 ${N(gap - 6)} 0`, 3, C.red))); const man = svg('g', { 'pointer-events': 'none' }); g.append(man);
+  let stir = 0; e.addEventListener('click', ev => { ev.stopPropagation(); stir = 1; }); let shown = -1; return (t, dt) => { stir = Math.max(0, stir - dt * .9); const breath = (Math.sin(t * .9) > .96 ? .12 : 0) + stir, q = N(breath * 10) / 10; if (q !== shown) { e.innerHTML = cloth(breath); shown = q; } const back = stir > .2 ? 10 : 0; man.setAttribute('transform', `translate(${N(x + gap + 44 + back)} 0)`); man.innerHTML = human({ arms: [58, 34 + Math.sin(t * 6) * 5], mood: stir > .2 ? 'sad' : 'flat', bow: stir > .2 ? 8 : 0 }) + at(-20, -50, 1, path('M-9 -12L7 -8L4 8L-12 4Z', C.white, 1.7) + line('M-6 -7L3 -5M-7 -3L2 -1', 1.1)); };
+};
