@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { GR, DL, placeHoles } from './gore-layout.mjs';
+import * as spells from './网站模板/咒术/pack.mjs';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const SRC = path.join(ROOT, '序列');
@@ -225,4 +226,12 @@ for (const file of ['gores.js', 'tunnel.js', 'sheet.js', 'motifs.js', 'plates.js
 write('index.html', sphere());
 write('设定.html', guide());
 for (const s of starts) write(path.join('起点', s.name + '.html'), tunnel(s));
+
+/* ---------- 咒术：一面墙 ---------- */
+
+fs.mkdirSync(path.join(SITE, '咒术'));
+for (const file of ['index.html', 'glyphs.js', 'art.js', 'scenes.js', 'temple.js', 'wall.js']) fs.copyFileSync(path.join(TPL, '咒术', file), path.join(SITE, '咒术', file));
+fs.writeFileSync(path.join(SITE, '咒术', 'data.js'), spells.data);
+
 console.log(`已生成 ${paths.length} 条路，${starts.length} 个洞口`);
+console.log(spells.report);

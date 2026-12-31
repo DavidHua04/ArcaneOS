@@ -7,7 +7,7 @@
 | [序列](序列/) | 从球面走向全知全能的路。先看[设定](序列/设定.md)，或者看[网站](https://davidhua04.github.io/ArcaneOS/网站/序列/) |
 | [收容物](收容物/) | 收容物档案 |
 | [替身](替身/) | 七个替身 |
-| [咒术](咒术.md) | 术式与领域展开 |
+| [咒术](咒术.md) | 术式与领域展开，也可以看[网站](https://davidhua04.github.io/ArcaneOS/网站/咒术/) |
 | [明日方舟干员](明日方舟干员.md) | 自创干员 |
 | [概念法师](概念法师.md) | 以概念造句施法 |
 
@@ -61,3 +61,10 @@ node build.mjs
 ```
 
 `.venv/` 不进仓库。没有的话先建：`py -m venv .venv`，再 `.venv/Scripts/python -m pip install torch scikit-learn sentence-transformers`。
+
+## 写咒术
+
+只改 `咒术.md`，然后同样运行 `node build.mjs`。新的咒术会贴到墙上的空处，已经贴好的不会挪位置。
+
+- 每张贴在哪里记在 `网站模板/咒术/spots.json`，自动更新，要一起提交。删掉它，整面墙会重新贴一遍。
+- 图案、颜色和领域里的场景在 `网站模板/咒术/art.js` 的 `WORKS` 里，一个咒术一条，格式写在文件里。没写的会按名字和内容里的字自动挑。
