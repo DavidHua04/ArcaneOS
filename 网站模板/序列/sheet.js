@@ -25,7 +25,7 @@ function paintSheet(L, s, k, M, detail = 1) {
   const inside = (x, y) => x > x0 && x < x0 + w && y > y0 && y < y0 + h;
   const free = (x, y, pad = 0) => holes.length ? holes.every(([a, b, r]) => Math.hypot(x - a, y - b) > r + pad) : s.end !== 'gold' || Math.hypot(x, y) > R + pad;
   const open = tall ? (x, y) => y < H * .54 - VY - 14 && Math.abs(x) < W : (x, y) => x > -VX + W * .43 + Math.sin(y * .02) * 14;
-  const clear = (x, y) => open(x, y) && !(s.sides ?? []).some(q => Math.hypot(x - q.x, y - q.y) < q.r + 12 || Math.abs(x - q.lx) < q.half + 10 && Math.abs(y - q.ly) < 36) && !(many && holes.some(([a, b, r]) => Math.abs(x - a) < 70 && Math.abs(y - (b < 0 ? b - r - 24 : b + r + 24)) < 26));
+  const clear = (x, y) => open(x, y) && !(s.sides ?? []).some(q => Math.hypot(x - q.x, y - q.y) < q.r + 12 || Math.abs(x - q.lx) < q.half + 10 && Math.abs(y - q.ly) < 36) && !(many && holes.some(([a, b, r]) => Math.abs(x - a) < 78 && Math.abs(y - (b < 0 ? b - r - 34 : b + r + 34)) < 36));
   if (detail) {
     // 顺着球面的弧，离光越远越密
     for (let r = hr * 1.1, i = 0; r < far * 1.1; r += Math.max(3, 9 - i * .07), i++) for (let a = rnd(); a < TAU + 1;) { const l = .05 + rnd() * .3, p = [0, .25, .5, .75, 1].map(t => [Math.cos(a + l * t) * r, Math.sin(a + l * t) * r]); if (inside(...p[2]) && free(...p[0], 6) && free(...p[2], 8) && free(...p[4], 6)) { c.globalAlpha = (clear(...p[2]) ? n < 9 && s.road !== undefined && !s.lord ? .5 : 1 : .4) * (blue ? .16 : .06 + Math.min(.24, i * .004)); stroke(c, p, .8 + rnd() * .8); } a += l + .02 + rnd() * .09; }

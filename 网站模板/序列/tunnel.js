@@ -45,8 +45,8 @@ function build() {
     const div = s.div = el('section', 'sheet'), end = !s.kids.length && !s.gold; div.style.cssText = `z-index:${20 - s.i};transform-origin:${VX}px ${VY}px;--ink:${end ? '#c9d6e2' : inkOf(s.n)}`;
     s.t = el('div', 'text', s.html); Object.assign(s.t.style, textStyle(L, 90)); s.extra = [];
     if (s.fork) s.kids.forEach((kid, k) => {
-      const [x, y, r] = s.holes[k], names = kid.roads.map(q => roads[q].name).join('、'), act = () => enter(kid), b = place(button('hole', '', '走进' + names, act), x - r, y - r); b.style.width = b.style.height = r * 2 + 'px';
-      const l = place(button('name', names, '', act), x, y < 0 ? y - r - (tall ? 34 : 44) : y + r + (tall ? 8 : 12)); if (s.kids.length > 2 || names.length > 5) l.style.fontSize = tall ? '1.15rem' : '1.35rem'; s.extra.push(b, l);
+      const [x, y, r] = s.holes[k], names = kid.roads.map(q => roads[q].name).join('、'), act = () => enter(kid), both = roads[kid.roads[0]].concepts.filter(c => kid.roads.every(q => roads[q].concepts.includes(c))).join('、'), b = place(button('hole', '', '走进' + names, act), x - r, y - r); b.style.width = b.style.height = r * 2 + 'px';
+      const l = place(button('name', names + (both && `<small>${both}</small>`), '', act), x, y < 0 ? y - r - (tall ? 52 : 60) : y + r + (tall ? 6 : 8)); if (s.kids.length > 2 || names.length > 5) l.style.fontSize = tall ? '1.15rem' : '1.35rem'; s.extra.push(b, l);
     });
     else if (s.kids.length) { const r = s.holes[0][2], b = place(button('hole', '', '往里走', () => go(at + 1)), -r, -r); b.style.width = b.style.height = r * 2 + 'px'; s.extra.push(b); }
     for (const q of s.sides) {

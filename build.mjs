@@ -143,24 +143,20 @@ const ticks = p => `<span class="ticks" aria-hidden="true">${[...p.seqs].reverse
 const REDACTED = `<a class="redacted" href="../${url('数据删除.html')}" aria-label="尚未编写"><i></i>[数据删除]</a>`;
 const cost = a => a.costs.length ? `<p>代价：${a.costs.map(esc).join('、')}</p>` : '';
 const abilities = s => (s.form ? render(s.form) : '') + s.abilities.map(a => `<h2>${inline(a.name)}</h2>${cost(a)}${a.body ? render(a.body.replace(/^应用实例：$/gm, '')) : `<p>${REDACTED}</p>`}`).join('');
-// 路的事和这一层的能力分开写：路名和核心概念在序列名上面，简介在能力之后
-const about = p => p.epigraph || p.intro ? `<div class="about">${p.epigraph ? `<p>${inline(p.epigraph)}</p>` : ''}${p.intro ? render(p.intro) : ''}</div>` : '';
-const level = (p, s, own, first) => `<p class="seq">${own ? esc(p.name) + '，' : ''}序列${s.n}</p>${first && p.concepts.length ? `<p class="concepts">核心概念：${p.concepts.map(esc).join('、')}</p>` : ''}<h1>${inline(s.name)}</h1>${s.en ? `<p class="en" lang="en">${esc(s.en)}</p>` : ''}${abilities(s)}${first ? about(p) : ''}`;
-const nearby = p => `<div class="about"><p>附近的路：${p.near.map(q => `<a href="${url(q.start.name + '.html')}#${encodeURIComponent(q.name)}">${esc(q.name)}</a>`).join('、')}</p></div>`;
+// 每一层只写这一层自己的东西。整条路的介绍写在它的终点，以后怎么分叉都不用搬
+const level = (p, s, own) => `<p class="seq">${own && s.n < 9 ? esc(p.name) + '，' : ''}序列${s.n}</p><h1>${inline(s.name)}</h1>${s.en ? `<p class="en" lang="en">${esc(s.en)}</p>` : ''}${abilities(s)}`;
+const ending = p => `<div class="about">${p.concepts.length ? `<p>${esc(p.name)}的核心概念：${p.concepts.map(esc).join('、')}</p>` : ''}${p.epigraph ? `<p>${inline(p.epigraph)}</p>` : ''}${p.intro ? render(p.intro) : ''}<p>附近的路：${p.near.map(q => `<a href="${url(q.start.name + '.html')}#${encodeURIComponent(q.name)}">${esc(q.name)}</a>`).join('、')}</p></div>`;
 
 function tunnel(start) {
   const nodes = [], known = new Map();
   const roads = start.roads.map(p => {
     const path = [];
-    let told = false; // 这条路的概念和简介，写在它独自走的第一层
     for (let n = 9; n >= 0; n--) {
       const s = p.seqs[n];
       if (known.has(s.key)) { path.push(known.get(s.key)); continue; }
       let html, node;
       if (s.written) {
-        const own = !s.with.length;
-        html = level(p, s, own, own && !told);
-        told ||= own;
+        html = level(p, s, !s.with.length);
         node = { n, title: esc(s.name), where: '序列' + n };
       } else { // 连着没写的几层并成一张
         let m = n; while (m > 0 && !p.seqs[m - 1].written) m--;
@@ -168,10 +164,10 @@ function tunnel(start) {
         html = `<p class="seq">${esc(p.name)}，${where}</p><h1>${REDACTED}</h1>${named.map(q => `<p>序列${q.n}：${inline(q.name)}</p>`).join('')}`;
         node = { n, gap: true, title: '', where }; n = m;
       }
-      if (n === 0) { html += nearby(p); if (s.written) node.gold = true; }
+      if (n === 0) { html += ending(p); if (s.written) node.gold = true; }
       known.set(s.key, nodes.length); path.push(nodes.length); nodes.push({ ...node, html });
     }
-    return { name: p.name, path };
+    return { name: p.name, concepts: p.concepts, path };
   });
   const lord = start.name === '上司' ? '<script src="../plates-lord.js"></script>\n' : '';
   return read(path.join(TPL, '序列', 'tunnel.html')).replace('/*TITLE*/', () => esc(start.name + '，序列')).replace('/*BACK*/', () => encodeURIComponent(start.name)).replace('/*LORD*/', lord)
@@ -211,7 +207,7 @@ function sphere() {
     ang: starts.map(a => starts.map(b => angle(a, b))),
     starts: starts.map(({ roads, en, ...s }) => {
       const split = branches(roads), first = roads[0].seqs[9];
-      return { ...s, roads: roads.map(p => p.name), html: level(roads[0], first, roads.length === 1, roads.length === 1), ...(split.length > 1 && { split }), ...(s.name === '上司' && { lord: true }) };
+      return { ...s, roads: roads.map(p => p.name), html: level(roads[0], first), ...(split.length > 1 && { split }), ...(s.name === '上司' && { lord: true }) };
     }),
   };
   return read(path.join(TPL, '序列', 'index.html')).replace('/*DATA*/', () => JSON.stringify(data).replace(/</g, '\\u003c'));
