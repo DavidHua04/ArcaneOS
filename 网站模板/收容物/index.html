@@ -29,6 +29,16 @@
   .poster h2 { font-weight: 400; color: var(--red); letter-spacing: .12em; line-height: 1.15; }
   .poster .text { text-align: justify; -webkit-text-stroke: .018em; }
   .poster p { text-indent: 2em; } .poster li { margin-left: 1.6em; }
+  /* 写得长的挂图卷在两根轴上，轴越粗，卷着的纸越多 */
+  .poster.long::before, .poster.long::after { z-index: 2; border-radius: 99px; background: linear-gradient(#b87a48, #a4673a 45%, #7f4b28); }
+  .poster.long::before { top: -5px; height: calc(7px + 11px * var(--up, 0)); } .poster.long::after { bottom: -5px; height: calc(7px + 11px * (1 - var(--up, 0))); }
+  .paper { scrollbar-width: none; } .paper::-webkit-scrollbar { display: none; }
+  .long .paper { overflow: hidden; } .long .paper.read { overflow-y: auto; overscroll-behavior: contain; cursor: auto; }
+  .long p + p, .long li + li { margin-top: .3em; } .long ol, .long ul, .long table, .long blockquote { margin: .45em 0; } .long li { padding-left: .2em; } .long p:has(> b:first-child) { text-indent: 0; }
+  .long h2 + .text > p:nth-child(-n+2) { display: inline-block; margin: 0 2.2em 0 0; }
+  .poster h3 { font-weight: 400; font-size: 1.24em; letter-spacing: .08em; color: var(--red); margin: 1.1em 0 .35em; -webkit-text-stroke: 0; } .poster h4 { font-weight: 400; font-size: 1.06em; margin: .8em 0 .2em; -webkit-text-stroke: 0; } .poster b { font-weight: 400; -webkit-text-stroke: 0; }
+  .poster blockquote { padding-left: 1em; border-left: .2em solid var(--green); } .poster blockquote + blockquote { margin-top: -.45em; padding-top: .3em; }
+  .poster table { width: 100%; border-collapse: collapse; text-align: left; } .poster th, .poster td { padding: .28em .6em; border: 1.2px solid var(--ink); vertical-align: top; } .poster th { font-weight: 400; font-family: SimHei, "Heiti SC", "Noto Sans CJK SC", sans-serif; background: #e4dfcd; -webkit-text-stroke: 0; }
   .poster p, .poster li { orphans: 2; widows: 2; }
   .hit { cursor: grab; } .hit:active { cursor: grabbing; }
   :focus-visible { outline: 3px solid var(--red); outline-offset: 3px; }

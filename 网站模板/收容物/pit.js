@@ -26,11 +26,13 @@ function paintShaft(land) {
 
 /* ---------- 房间 ---------- */
 function makeRoom(name, x, y, w) {
-  const e = el('section', 'room'), low = tall ? 128 : 152, k = tall ? .86 : 1, poster = el('div', 'poster', `<h2>${name}</h2><div class="text">${ITEMS[name]}</div>`); e.tabIndex = 0; e.ariaLabel = name; Object.assign(e.style, { left: x + 'px', top: y + 'px', width: w + 'px' });
-  const f = tall ? 17 : 11.2; Object.assign(poster.style, { left: (tall ? 14 : 24) + 'px', right: (tall ? 14 : 24) + 'px', top: (tall ? 244 : 20) + 'px', padding: tall ? '16px 16px 18px' : '12px 18px 13px', fontSize: f + 'px', lineHeight: tall ? 1.62 : 1.56 }); poster.firstChild.style.fontSize = (tall ? 30 : 23) + 'px'; poster.firstChild.style.marginBottom = (tall ? 8 : 5) + 'px'; if (!tall) Object.assign(poster.lastChild.style, { columnCount: 2, columnGap: '24px' });
-  const wall = el('div', 'low'); wall.style.height = low + 'px'; e.append(wall, poster); world.append(e); const floor = 15, h = Math.ceil(poster.offsetHeight + poster.offsetTop + (tall ? 26 : 178 + floor)), base = tall ? 218 : h; e.style.height = h + 'px';
+  const e = el('section', 'room'), low = tall ? 128 : 152, k = tall ? .86 : 1, poster = el('div', 'poster', `<div class="paper"><h2>${name}</h2><div class="text">${ITEMS[name]}</div></div>`), paper = poster.firstChild, [title, text] = paper.children; e.tabIndex = 0; e.ariaLabel = name; Object.assign(e.style, { left: x + 'px', top: y + 'px', width: w + 'px' });
+  const f = tall ? 17 : 11.2; Object.assign(poster.style, { left: (tall ? 14 : 24) + 'px', right: (tall ? 14 : 24) + 'px', top: (tall ? 244 : 20) + 'px', padding: tall ? '16px 16px 18px' : '12px 18px 13px', fontSize: f + 'px', lineHeight: tall ? 1.62 : 1.56 }); title.style.fontSize = (tall ? 30 : 23) + 'px'; title.style.marginBottom = (tall ? 8 : 5) + 'px'; if (!tall) Object.assign(text.style, { columnCount: 2, columnGap: '24px' });
+  const wall = el('div', 'low'); wall.style.height = low + 'px'; e.append(wall, poster); world.append(e);
+  const window_ = tall ? clamp(H / S - 330, 300, 620) : 308; if (paper.offsetHeight > window_ + 40) { poster.classList.add('long'); poster.style.padding = tall ? '8px 16px' : '5px 22px'; paper.style.height = window_ + 'px'; paper.style.padding = tall ? '10px 0 16px' : '9px 0 12px'; text.style.columnCount = 'auto'; if (!tall) poster.style.fontSize = '12.6px'; snug(paper, window_); paper.onscroll = () => poster.style.setProperty('--up', N(paper.scrollTop / (paper.scrollHeight - paper.clientHeight) * 100) / 100); }
+  const floor = 15, h = Math.ceil(poster.offsetHeight + poster.offsetTop + (tall ? 26 : 178 + floor)), base = tall ? 218 : h; e.style.height = h + 'px';
   const art = svg('svg', { width: w, height: h }), stage = svg('g', { transform: `translate(0 ${base - floor}) scale(${k})` }), sw = w / k; art.append(svg('g', {}, `<rect x="0" y="${base - floor}" width="${w}" height="${floor}" fill="#b4ae9c"/>` + (tall ? `<rect y="${base}" width="${w}" height="9" fill="#8f8b80"/>` + line(`M0 ${base}H${w}M0 ${base + 9}H${w}`, 2.2) : '') + line(`M0 ${base - floor}H${w}`, 2.4) + many(w / 34, i => line(`M${i * 34 + 10} ${base - floor}l-7 ${floor}`, 1.3, '#7d786a')).join('')), stage); e.append(art); if (tall) wall.style.cssText = `top:${base - low}px;height:${low}px`; seed = 5;
-  const r = { name, e, x, y, w, h, floor: y + base, tick: (ROOMS[name] ?? plain(name))(stage, sw), t: 0 }; r.tick(0, .001); e.onclick = () => open ? leave() : enter(r); e.onkeydown = ev => { if (ev.target === e && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); e.onclick(); } }; return r;
+  const r = { name, e, paper, x, y, w, h, floor: y + base, tick: (ROOMS[name] ?? plain(name))(stage, sw), t: 0 }; r.tick(0, .001); e.onclick = () => { if (getSelection().isCollapsed) open || reading === r ? leave() : enter(r); }; e.onkeydown = ev => { if (ev.target === e && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); e.onclick(); } }; return r;
 }
 
 /* ---------- 岩层 ---------- */
@@ -66,15 +68,23 @@ async function fill(i) { if (busy) return; busy = true; const y = layers[i].head
 function size() { const rock = $('rock'); worldH = rockTop + rock.offsetHeight; page.style.height = Math.ceil(worldH * S) + 'px'; world.style.height = worldH + 'px'; }
 
 /* ---------- 镜头 ---------- */
+let reading = null; // 手机上正在看的那间；电脑上看 open
+// 卷着的时候，下面的轴停在两行字中间，也不让标题单独留在最后
+function snug(paper, full) {
+  const box = paper.getBoundingClientRect(), k = paper.offsetHeight / box.height, seen = paper.clientHeight - 8, walk = document.createTreeWalker(paper, NodeFilter.SHOW_TEXT), range = document.createRange(); let end = 0;
+  for (let n; n = walk.nextNode();) { if (!n.data.trim() || n.parentElement.closest('h2, h3, h4')) continue; range.selectNodeContents(n); for (const q of range.getClientRects()) { const low = (q.bottom - box.top) * k; if (low <= seen && low > end) end = low; } }
+  if (end > seen * .6) paper.style.height = full - (seen - end - 3) + 'px';
+}
+function unroll(r) { if (reading && reading !== r) { reading.paper.classList.remove('read'); reading.paper.scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }); } reading = r; r?.paper.classList.add('read'); }
 let cam = null; const put = c => { cam = c; world.style.transform = `translate(${c[0]}px, ${c[1]}px) scale(${c[2]})`; };
 function glide(to, ms = 900) { const from = cam, t0 = performance.now(); moving = true; world.style.willChange = 'transform'; return new Promise(done => { const go = n => { const t = calm ? 1 : Math.min(1, (n - t0) / ms), k = t < .5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2, s = from[2] * (to[2] / from[2]) ** k, u = to[2] === from[2] ? k : (s - from[2]) / (to[2] - from[2]); put([from[0] + (to[0] - from[0]) * u, from[1] + (to[1] - from[1]) * u, s]); t < 1 ? requestAnimationFrame(go) : (moving = false, world.style.willChange = '', done()); }; requestAnimationFrame(go); }); }
 async function enter(r) {
-  if (moving || busy) return; if (tall) { scrollTo({ top: r.y * S - 14, behavior: calm ? 'auto' : 'smooth' }); return; } // 手机上房间已经占满屏幕，不用再推近
+  if (moving || busy) return; unroll(r); if (tall) { scrollTo({ top: r.y * S - 14, behavior: calm ? 'auto' : 'smooth' }); return; } // 手机上房间已经占满屏幕，不用再推近
   open = r; held = scrollY; const s = Math.min(W / (r.w + 34), H / (r.h + 34)); history.replaceState(null, '', '#' + encodeURIComponent(r.name)); await glide([W / 2 - (r.x + r.w / 2) * s, scrollY + H / 2 - (r.y + r.h / 2) * s, s]);
 }
-async function leave() { if (!open || moving) return; history.replaceState(null, '', location.pathname + location.search); await glide([0, 0, S], 700); open = null; }
-let held = 0; for (const k of ['wheel', 'touchmove']) addEventListener(k, e => { if (open) e.preventDefault(); }, { passive: false }); addEventListener('scroll', () => { if (open && scrollY !== held) scrollTo(0, held); });
-page.onclick = () => { if (open) leave(); }; addEventListener('keydown', e => { if (e.key === 'Escape') leave(); });
+async function leave() { if (tall) return unroll(null); if (!open || moving) return; unroll(null); history.replaceState(null, '', location.pathname + location.search); await glide([0, 0, S], 700); open = null; }
+let held = 0; for (const k of ['wheel', 'touchmove']) addEventListener(k, e => { if (!open || e.target.closest?.('.long .read')) return; e.preventDefault(); if (k === 'wheel') open.paper.scrollTop += e.deltaY * (e.deltaMode ? 18 : 1); }, { passive: false }); addEventListener('scroll', () => { if (open && scrollY !== held) scrollTo(0, held); });
+page.onclick = () => { if (open && getSelection().isCollapsed) leave(); }; addEventListener('keydown', e => { if (e.key === 'Escape') leave(); const step = { ArrowDown: .2, ArrowUp: -.2, PageDown: .9, PageUp: -.9 }[e.key]; if (open && step) { e.preventDefault(); open.paper.scrollBy({ top: step * open.paper.clientHeight, behavior: calm ? 'auto' : 'smooth' }); } });
 
 /* ---------- 摆放 ---------- */
 function build() {
@@ -97,5 +107,5 @@ function tick(n) {
 }
 { const g = document.createElement('canvas'); g.width = g.height = 220; const c = g.getContext('2d'); for (let i = 0; i < 5200; i++) { c.fillStyle = i % 2 ? 'rgb(255 250 235 / .16)' : 'rgb(40 30 20 / .13)'; c.fillRect(rnd() * 220, rnd() * 220, 1 + rnd(), 1 + rnd()); } $('grain').style.background = `url(${g.toDataURL()})`; }
 build(); requestAnimationFrame(tick);
-let timer; addEventListener('resize', () => { clearTimeout(timer); timer = setTimeout(() => { if (document.documentElement.clientWidth === W && (tall || innerHeight === H)) return; const n = layers.filter(l => l.dug).length; open = null; moving = busy = false; build(); if (n) dig(n - 1); }, 200); });
+let timer; addEventListener('resize', () => { clearTimeout(timer); timer = setTimeout(() => { if (document.documentElement.clientWidth === W && (tall || innerHeight === H)) return; const n = layers.filter(l => l.dug).length; open = reading = null; moving = busy = false; build(); if (n) dig(n - 1); }, 200); });
 { const r = rooms.find(r => r.name === decodeURIComponent(location.hash.slice(1))); if (r) { scrollTo(0, (r.y + r.h / 2) * S - H / 2); enter(r); } }
