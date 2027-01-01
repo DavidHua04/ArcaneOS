@@ -189,6 +189,92 @@ ROOMS['死亡上帝'] = (g, w, high) => {
   };
 };
 
+/* ---------- 自燃宣言 ---------- */
+// 红字是从持有者那里直接得来的，想到就着；黑字是转述的，想多少遍都没事
+ROOMS['自燃宣言'] = (g, w) => {
+  const wide = w > 520, wallX = w * (wide ? .735 : .755), readX = wide ? 94 : 58, micX = readX + (wide ? 44 : 35), hornX = wide ? 206 : 112, hornY = wide ? -146 : -168, high = hornY - 18;
+  const callX = wallX - (wide ? 62 : 55), farX = wallX + (wide ? 64 : 55), phoneY = -84, phones = [wallX - 22, wallX + 22];
+  const cable = [[micX, -86], [micX, high], [hornX - 14, high], [hornX - 14, hornY]], wire = [[phones[0], phoneY - 12], [phones[0], high], [phones[1], high], [phones[1], phoneY - 12]];
+  const along = (pts, k) => { const lens = pts.slice(1).map((p, i) => Math.hypot(p[0] - pts[i][0], p[1] - pts[i][1])); let d = clamp(k, 0, 1) * lens.reduce((a, b) => a + b, 0), i = 0; while (i < lens.length - 1 && d > lens[i]) d -= lens[i++]; const u = d / lens[i]; return [pts[i][0] + (pts[i + 1][0] - pts[i][0]) * u, pts[i][1] + (pts[i + 1][1] - pts[i][1]) * u]; };
+  // 那句话：认得出是一行字，认不出写的什么
+  const GLYPHS = ['M-3 -3H2L-1 0.500H3M-2 4L0 0.500', 'M-2.500 -4V3Q0 5 3 2M-2.500 -1L3 -3M1 -0.500V1', 'M-3 -2Q0 -5 3 -2M0 -3V1L-3 4M0 1L3 2.500', 'M3 -3.500L-3 -1.500L3 0.500L-3 3.500M0 2H3', 'M-3 -3.500V1M0 -4V4H3M-3 -1H2M-3 3.500H-2'];
+  const glyph = (i, x, y, col, halo) => `<g transform="translate(${N(x)} ${N(y)})">${halo ? line(GLYPHS[i], 4.6, C.white) : ''}${line(GLYPHS[i], 1.5, col)}</g>`, sentence = (x, y, col) => many(5, i => glyph(i, x + (i - 2) * 8.4, y, col)).join('');
+  const stream = (k, route, col) => many(5, i => { const u = k * 1.3 - i * .075; return u > 0 && u < 1 ? glyph(i, ...route(u), col, true) : ''; }).join('');
+  /* 不动的陈设 */
+  const phone = (x, s) => at(x, phoneY, 1, path(box(-8, -12, 16, 25, 2), C.dark, 2) + path(oval(0, 4, 4.6), C.white, 1.4) + line(`M${-s * 8} -8h${-s * 3}`, 2));
+  g.append(svg('g', { 'pointer-events': 'none' }, `<rect x="${wallX + 5}" y="-900" width="${w}" height="900" fill="${C.tan}" opacity=".3"/>` + line(poly(cable, false), 2.4) + line(poly(wire, false), 2) + path(box(wallX - 6, -900, 12, 900), '#8f8b80', 2.2, 0)
+    + `<g transform="translate(${hornX} ${hornY}) rotate(9)">${path(box(-20, -8, 14, 16, 2), C.dark, 2) + path('M-6 -5L16 -15V15L-6 5Z', C.steel, 2.1) + path(oval(16, 0, 4.5, 15), C.dark, 2)}</g>` + path(box(micX - 4.5, -88, 9, 9, 1), C.dark, 1.8) + path(oval(micX, -75, 6, 7), C.steel, 2) + line(`M${micX - 5} -77H${micX + 5}M${micX - 5} -73H${micX + 5}`, 1)
+    + phone(phones[0], 1) + phone(phones[1], -1) + (wide ? at(w - 32, 0, 1, line('M-19 -36L-21 0M19 -36L21 0', 3.4) + path(box(-25, -41, 50, 6), C.brown, 2) + path('M-10 -56H3V-41H-10Z', C.white, 1.8) + line('M3 -53Q9 -52 8 -48Q7 -45 3 -45', 1.8)) : '')));
+
+  const crowd = svg('g'), over = svg('g', { 'pointer-events': 'none' }); g.append(crowd);
+  const people = [], add = (x, look, more = {}) => { const p = { x, look, k: 0, on: false, burnt: 0, soot: 0, knows: false, thought: null, idle: 0, wait: 6.5 + people.length * 1.9, hold: 1.5, hop: 0, n: people.length, ...more }; p.e = svg('g', { class: 'hit', transform: `translate(${N(x)} 0)` }, '<rect x="-24" y="-104" width="48" height="106" fill="transparent"/><g></g>'); p.body = p.e.lastChild; crowd.append(p.e); people.push(p); p.e.addEventListener('click', ev => { ev.stopPropagation(); p.hop = 1; (p.tap ?? recall)(p); }); return p; };
+  const reader = add(readX, { coat: C.white, hair: C.brown }, { hold: 3, tap: () => read() });
+  (wide ? [[272, { coat: C.pink, hair: INK }], [342, { coat: '#9fb7c0', hair: C.brown }]] : [[162, { coat: C.pink, hair: INK }]]).forEach(([x, look]) => add(x, look));
+  const caller = add(callX, { coat: '#d9cf9f', hair: INK }, { hold: 3, wait: 4.2, tap: p => p.knows ? call() : recall(p) });
+  const far = add(farX, { coat: '#b9c4b4', hair: C.brown }, { immune: true });
+  const guard = { x: wide ? 176 : 112, home: wide ? 176 : 112, dir: 1, spray: 0, hop: 0, e: svg('g', { class: 'hit' }) }; guard.e.addEventListener('click', ev => { ev.stopPropagation(); guard.hop = 1; }); g.append(guard.e, over);
+
+  let reading = -1, calling = -1, nextRead = 1.3;
+  const ignite = p => { p.knows = true; p.idle = 0; if (!p.on) { p.on = true; p.burnt = 0; p.flash = 1; } };
+  const recall = p => { if (p.on || p.thought?.line) return; p.thought = p.knows ? { line: true, t: 0 } : { toy: p.n % TOYS.length, t: 0 }; };
+  const read = () => { if (reading < 0 && !reader.on) { reading = 0; reader.thought = null; } };
+  const call = () => { if (calling < 0 && !caller.on) { calling = 0; caller.thought = { line: true, t: 0 }; far.thought = null; } };
+  // 灭了火以后拼命去想的别的东西
+  const TOYS = [at(0, 11, .5, LIVE.duck), at(0, 11, .54, FOOD.corn.body), at(0, 11, .5, LIVE.chicken), at(1, 6, .8, LIVE.fish)];
+  const bubble = (p, inner) => at(clamp(p.x, 30, w - 30), -137, 1, path('M-22 11Q-31 8 -27 -1Q-29 -13 -15 -12Q-7 -19 3 -14Q15 -18 20 -10Q31 -8 27 2Q29 11 18 11Q8 15 0 12Q-12 15 -22 11Z', C.white, 1.9) + path(oval(-5, 18, 3), C.white, 1.5) + path(oval(-2, 24, 1.8), C.white, 1.3) + inner);
+  // 一圈火舌，只描外轮廓
+  const fire = (half, h, n, t, s) => { const step = half * 1.7 / n; let d = `M${-half} 0C${N(-half * 1.35)} ${N(-h * .2)} ${N(-half * 1.1)} ${N(-h * .32)} ${N(-half * .85)} ${N(-h * .38)}`; for (let i = 0; i < n; i++) { const x = -half * .85 + step * i, m = (x + step / 2) / half, top = h * (1 - .42 * m * m) * (.87 + .13 * Math.sin(t * 13 + i * 2.3 + s)), tip = x + step * .5 + Math.sin(t * 8 + i * 1.7 + s) * step * .3, low = i < n - 1 ? h * (.5 + .08 * Math.sin(t * 9 + i * 3 + s)) : h * .38; d += `C${N(x - step * .12)} ${N(-top * .7)} ${N(tip - step * .1)} ${N(-top * .78)} ${N(tip)} ${N(-top)}C${N(tip + step * .12)} ${N(-top * .8)} ${N(x + step * 1.15)} ${N(-top * .72)} ${N(x + step)} ${N(-low)}`; } return d + `C${N(half * 1.1)} ${N(-h * .32)} ${N(half * 1.35)} ${N(-h * .2)} ${half} 0Z`; };
+  const scroll = k => { const h = 7 + 43 * k; return at(-36, -60, 1, (k > .05 ? path(box(-11, 0, 22, h), '#c99a5f', 1.9) : '') + many(5, i => 9 + i * 8.2 < h - 3 ? glyph(i, 0, 9 + i * 8.2, '#a82a1c') : '').join('') + path(box(-14, -4, 28, 7, 3), '#b07f47', 1.9) + path(box(-14, h - 3, 28, 7, 3), '#b07f47', 1.9)) + path(oval(-36, -56, 3.4), C.skin, 1.5); };
+  let unroll = 0;
+  const draw = (p, t) => {
+    const q = Math.floor(t * 12) / 12, b = p.k, s = p.n * 2.1, wave = Math.sin(t * 17 + s) * 16, panic = p.on && b > .25, onPhone = p === caller && calling >= 0 || p === far && far.phone, shrug = p === far && p.thought?.line;
+    const arms = panic ? [142 + wave, 142 - wave] : [14 + Math.sin(t * 1.6 + s) * 3, 14 - Math.sin(t * 1.6 + s) * 3]; if (p === reader) arms[0] = 72; if (onPhone) arms[p === caller ? 1 : 0] = 164; if (shrug) arms[1] = 62 + Math.sin(t * 3) * 6;
+    const coat = p.soot > .5 ? p.sooty ??= '#' + [1, 3, 5].map(i => Math.round(parseInt(p.look.coat.slice(i, i + 2), 16) * .6 + 18).toString(16).padStart(2, '0')).join('') : p.look.coat; let out = '';
+    if (b > .03) out += path(fire(31 * (.5 + b * .5), 132 * b, 3, q, s), C.red, 2.1) + path(fire(23 * (.5 + b * .5), 100 * b, 3, q, s + 3), C.orange, 0);
+    out += human({ ...p.look, coat, arms, step: panic ? Math.sin(t * 19 + s) * 5 : 0, mood: panic || p.soot > .5 && !shrug ? 'sad' : 'flat' });
+    if (p.soot > .5) out += `<path d="${oval(-6, -79, 3, 2)}${oval(6, -87, 2.600, 1.8)}${oval(-5, -52, 4, 5)}${oval(6, -41, 3.500, 3)}" fill="${INK}" opacity=".5"/>` + line('M-7 -96L-11 -103M-2 -98L-3 -106M3 -98L6 -105M8 -95L13 -101', 2);
+    if (p === reader) out += scroll(unroll);
+    if (onPhone) { const d = p === caller ? 1 : -1; out += path(box(d * 15 - 3, -93, 6, 19, 3), C.dark, 1.7) + path(oval(d * 18, -87, 3.4), C.skin, 1.4) + line(`M${d * 15} -74q${d * 3} 17 ${N(Math.abs(phones[0] - callX) * d - d * 8)} ${-4}`, 1.5); }
+    if (b > .03) out += at(-9, 2, 1, path(fire(13, 46 * b, 3, q, s + 1), C.orange, 1.7) + path(fire(7, 25 * b, 2, q, s + 5), '#f0c86a', 0)) + at(11, 2, 1, path(fire(11, 34 * b, 2, q, s + 4), C.orange, 1.7) + path(fire(6, 18 * b, 2, q, s + 2), '#f0c86a', 0));
+    if (p.flash > 0) out += line(many(10, i => { const a = i / 10 * TURN + .3, r = 48 + (1 - p.flash) * 16; return `M${N(Math.cos(a) * r * .8)} ${N(-54 + Math.sin(a) * r)}l${N(Math.cos(a) * 9)} ${N(Math.sin(a) * 9)}`; }).join(''), 2.4, C.red);
+    if (!p.on && p.soot > .5 && p.idle < 4) out += many(3, i => { const v = (t * .45 + i / 3) % 1; return `<path d="${oval(Math.sin(v * 5 + i * 2) * 6 + (i - 1) * 5, -102 - v * 24, 2 + v * 5, 2 + v * 4)}" fill="none" stroke="${INK}" stroke-width="1.5" opacity="${N((v < .2 ? v * 5 : 1 - v) * (1 - p.idle / 4))}"/>`; }).join('');
+    p.body.innerHTML = out; p.e.setAttribute('transform', `translate(${N(p.x)} ${N(-Math.sin(p.hop * Math.PI) * 9)})`);
+  };
+  return (t, dt) => {
+    let words = '', clouds = '';
+    /* 念：展开纸卷的人先着，话沿着电线进喇叭，听见的都着 */
+    if (reading < 0 && !reader.on && (nextRead -= dt) <= 0) read();
+    if (reading >= 0) {
+      reading += dt; if (reading > .6 && !reader.lit) { reader.lit = true; ignite(reader); }
+      const k = (reading - .9) / 1.5; if (k > 0) words += stream(k, u => along(cable, u), C.red); const ears = people.filter(p => p !== reader && !p.immune), v = (reading - 2.1) / 1.2;
+      if (v > 0 && v < 1.1) { for (const p of ears) words += stream(v, u => [hornX + 20 + (p.x - hornX - 20) * u, hornY + 4 + (-90 - hornY) * u * u], C.red); words += line(many(3, i => `M${hornX + 27 + i * 8} ${hornY - 9 - i * 3}q${5 + i} ${12 + i * 3} ${-1 - i} ${23 + i * 6}`).join(''), 2); }
+      if (reading > 3.1 && !reader.heard) { reader.heard = true; for (const p of ears) { p.thought = null; ignite(p); } } if (reading > 4) { reading = -1; reader.lit = reader.heard = false; nextRead = 27; }
+    }
+    unroll += ((reading >= 0 ? 1 : 0) - unroll) * Math.min(1, dt * 8);
+    /* 转述：打电话的人要先想起来，所以自己又着了；电话那头没事 */
+    if (calling >= 0) { calling += dt; far.phone = calling > .5; const k = (calling - 1) / 1.6; if (k > 0) words += stream(k, u => along(wire, u), INK); if (calling > 2.5 && !far.thought) { far.knows = true; far.thought = { line: true, t: 0 }; } if (calling > 4.2) { calling = -1; far.phone = false; } }
+    for (const p of people) {
+      p.hop = Math.max(0, p.hop - dt * 3.2); p.flash = Math.max(0, (p.flash ?? 0) - dt * 2.6);
+      if (p.on) { p.burnt += dt; if (p.burnt > .8) p.soot = 1; if (!p.wet) p.k = Math.min(1, p.k + dt * 4.5); }
+      else { p.k = Math.max(0, p.k - dt * 3); if (p.knows && !p.immune && !p.thought && !(p === reader && reading >= 0) && !(p === caller && calling >= 0)) { p.idle += dt; if (p.idle > p.wait - 3.4) { p.toy = ((p.toy ?? p.n) + 1) % TOYS.length; p.thought = { toy: p.toy, t: 0, slip: true }; } } }
+      const th = p.thought; if (th) {
+        th.t += dt; if (th.line) { clouds += bubble(p, sentence(0, -1, p.immune ? INK : C.red)); if (!p.immune && th.t > .6) ignite(p); if (th.t > (p.immune ? 4 : 1.3)) p.thought = null; }
+        else { clouds += bubble(p, TOYS[th.toy]); if (th.t > (th.slip ? 2.8 : 1.6)) { p.thought = null; if (th.slip) p === caller ? call() : recall(p); } }
+      }
+      p.wet = false;
+    }
+    /* 戴着耳罩的人听不见，所以没事。谁烧得久先救谁 */
+    const hot = people.filter(p => p.on && p.burnt > p.hold && !(p === reader && reading >= 0)); if (!guard.to?.on) guard.to = hot.sort((a, b) => b.burnt - a.burnt)[0] ?? null;
+    const z = guard.to, reach = wide ? 46 : 40; if (z && !guard.side) guard.side = z.x < 80 ? 1 : z === caller ? -1 : guard.x < z.x ? -1 : 1; if (!z) guard.side = 0; const goal = z ? z.x + guard.side * reach : guard.home, d = goal - guard.x, walk = Math.abs(d) > 2; if (walk) { guard.x += Math.sign(d) * Math.min(Math.abs(d), dt * 125); guard.dir = Math.sign(d); } else if (z) guard.dir = -guard.side; else guard.dir = 1;
+    const spraying = z && !walk; if (spraying) { z.wet = true; z.k = Math.max(0, z.k - dt * 1.15); if (z.k <= 0) { z.on = false; z.idle = 0; guard.to = null; guard.side = 0; } }
+    guard.hop = Math.max(0, guard.hop - dt * 3.2); guard.e.setAttribute('transform', `translate(${N(guard.x)} ${N(-Math.sin(guard.hop * Math.PI) * 9)}) scale(${guard.dir} 1)`);
+    guard.e.innerHTML = '<rect x="-20" y="-104" width="44" height="106" fill="transparent"/>' + human({ coat: '#5f6a6b', hair: C.brown, arms: [16, spraying ? 74 : 30], step: walk ? Math.sin(t * 13) * 7 : 0 }) + line('M-13 -42H13', 4, '#f0c86a') + line('M-12 -86Q-13 -102 0 -102Q13 -102 12 -86', 3.4) + path(box(-16, -91, 7, 15, 3), C.red, 1.9) + path(box(9, -91, 7, 15, 3), C.red, 1.9)
+      + path(box(-22, -42, 12, 27, 4), C.red, 2) + line('M-16 -42V-47H-10', 2.6) + line(spraying ? 'M-10 -47Q8 -34 33 -56' : 'M-10 -47Q4 -28 22 -40', 2.4) + (spraying ? path('M31 -60L42 -65V-50L32 -53Z', C.dark, 1.7) : path('M20 -44L30 -40L26 -32L18 -37Z', C.dark, 1.7));
+    if (spraying) words += many(18, i => { const v = (t * 2.4 + i / 18) % 1, x = guard.x + guard.dir * (43 + v * 36), y = -57 + ((i * 5 + Math.floor(t * 2.4 + i / 18) * 3) % 13 - 6) * v * 7; return `<path d="${oval(x, y, 2.5 + v * 5.5, 2.2 + v * 4.6)}" fill="${C.white}" stroke="${INK}" stroke-width="1.2"/>`; }).join('');
+    for (const p of people) draw(p, t); over.innerHTML = words + clouds;
+  };
+};
+
 /* ---------- 还没有专门画过的 ---------- */
 // 盖着布的东西，围着隔离栏，旁边有人记录。形状按名字变；戳它一下，布底下会动
 const plain = name => (g, w) => {
