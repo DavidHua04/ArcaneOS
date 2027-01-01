@@ -1,0 +1,49 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>明日方舟干员</title>
+<style>
+:root{--ink:#14171a;--paper:#e9ecee;--sp:#0a9be0;--reach:#ff7a14;--cn:"Source Han Sans SC","Noto Sans SC","HarmonyOS Sans SC","Microsoft YaHei",sans-serif;--num:Bahnschrift,"DIN Alternate","Roboto Condensed","Arial Narrow",var(--cn)}
+*{box-sizing:border-box;margin:0}html{background:#d5d9db;scrollbar-width:none}html::-webkit-scrollbar{display:none}body{font:16px/1.75 var(--cn);color:var(--ink)}
+body.in{overflow:hidden}
+#gl,#fx,#sky{position:fixed;inset:0;width:100%;height:100%}#fx{pointer-events:none}#sky{touch-action:pan-y}body.in #sky{cursor:pointer}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left}:focus-visible{outline:3px solid var(--sp);outline-offset:3px}
+.home{position:fixed;left:0;top:26px;z-index:3;background:var(--ink);color:#fff;text-decoration:none;font-weight:700;font-size:15px;line-height:40px;padding:0 30px 0 26px;clip-path:polygon(0 0,100% 0,calc(100% - 14px) 100%,0 100%)}
+.home:hover{background:#2c3237}
+.seek{position:fixed;right:0;top:26px;z-index:3;width:230px;transition:transform .35s cubic-bezier(.2,.8,.2,1)}body.in .seek{transform:translateX(110%);visibility:hidden}
+#find{width:100%;height:40px;border:0;border-radius:0;background:var(--ink);color:#fff;font:700 16px var(--cn);padding:0 20px 0 32px;clip-path:polygon(14px 0,100% 0,100% 100%,0 100%);outline:0}#find::placeholder{color:#aeb6bb;font-weight:400}#find:focus{background:#2c3237}
+#list button{display:block;width:calc(100% - 14px);margin-left:14px;background:rgba(244,246,247,.95);padding:6px 18px;font-weight:700}#list button.at,#list button:hover{background:var(--reach);color:var(--ink)}
+#file{position:fixed;z-index:2;right:0;top:0;bottom:0;width:52vw;background:var(--paper);clip-path:polygon(76px 0,100% 0,100% 100%,0 100%);transform:translateX(102%);visibility:hidden;transition:transform .5s cubic-bezier(.16,.84,.24,1),visibility 0s .5s}
+#file.on{transform:none;visibility:visible;transition:transform .5s cubic-bezier(.16,.84,.24,1)}
+.in{height:100%}#file .in{overflow-y:auto;overscroll-behavior:contain;padding:0 5vw 60px 112px;scrollbar-width:thin;scrollbar-color:#9aa3a8 transparent}
+.top{display:flex;align-items:center;gap:20px;background:var(--ink);color:#fff;margin:0 -5vw 0 -112px;padding:26px 5vw 22px 124px}
+.jobicon{width:66px;flex:none;fill:#fff}.job{flex:1}.job b{display:block;font-size:34px;line-height:1.25;font-weight:900}.job span{color:#b9c1c6;font-size:15px}
+.cost{text-align:right;line-height:1}.cost b{display:block;font:700 58px/1 var(--num)}.cost span{font-size:14px;color:#b9c1c6}
+.mid{display:grid;grid-template-columns:1fr auto;gap:6px 44px;padding:28px 0 26px}
+.stats div{display:grid;grid-template-columns:1fr auto;align-items:baseline;padding:3px 0 9px;position:relative}.stats dt{font-size:15px;color:#4a5358}.stats dd{margin:0;font:700 30px/1.1 var(--num)}
+.stats div::after{content:"";grid-column:1/-1;height:4px;background:linear-gradient(90deg,var(--ink) calc(var(--v)*100%),#c4cacd 0)}
+.small{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 34px;padding-top:8px}.small dt{display:inline;color:#4a5358;font-size:15px}.small dd{display:inline;margin:0 0 0 8px;font-weight:700}
+.reach{align-self:center;min-width:130px;display:flex;flex-direction:column;align-items:center;gap:12px;font-size:15px;color:#4a5358}.reach b{font-size:20px;color:var(--ink);max-width:9em;text-align:center}
+.grid{display:grid;grid-template-columns:repeat(var(--w),22px);grid-auto-rows:22px;gap:3px;width:max-content;margin:8px 0}.reach .grid{margin:0}.grid i{border:2px solid #8d979d}.grid .self{background:var(--ink);border-color:var(--ink)}.reach:hover .grid i:not(.self){border-color:var(--reach);background:var(--reach)}
+h2{display:inline;font-size:22px;line-height:1.3;font-weight:900}small{font-size:14px;color:#5a6469;margin-left:12px}section p{margin-top:5px;max-width:40em}
+.talents{border-top:3px solid var(--ink);padding:20px 0 12px;display:grid;gap:20px}
+.skill{display:grid;grid-template-columns:84px 1fr;gap:24px;padding:22px 0;border-top:1px solid #b6bec2}
+.use{position:relative;width:84px;height:84px;background:linear-gradient(0deg,var(--sp) calc(var(--q,0)*100%),#3a4247 0);clip-path:polygon(0 0,82% 0,100% 18%,100% 100%,18% 100%,0 82%);transition:transform .15s}.use.passive{background:#3a4247}.use.full,.use.passive{--e:1}
+.use::before{content:"";position:absolute;inset:5px;background:var(--ink);clip-path:polygon(0 0,81% 0,100% 19%,100% 100%,19% 100%,0 81%)}.use>*{position:relative}.si{position:absolute!important;inset:15px;width:54px;height:54px;transition:opacity .2s}.ch{position:absolute!important;inset:0;display:grid;place-items:center;font-size:40px;font-weight:900;color:#7d888e}
+.si .w{fill:#fff}.si .g{fill:#93a0a7}.si .k{fill:var(--ink)}.live .si .k{fill:var(--sp)}.live .si .g{fill:#c5e6f7}.use:not(.full):not(.passive):not(.live) .si{opacity:.5}.full .ch,.passive .ch{color:#fff}.full:hover,.passive:hover{transform:scale(1.07)}.live::before{background:var(--sp)}.live .ch{color:#fff}
+#mini{position:fixed;left:26px;top:92px;z-index:3;cursor:pointer;touch-action:none;transition:transform .35s cubic-bezier(.2,.8,.2,1)}body.in #mini{transform:translateX(-110px);visibility:hidden}#mininame{position:fixed;z-index:3;transform:translateY(-50%);background:var(--reach);color:var(--ink);font-weight:900;padding:2px 14px;pointer-events:none}#mininame:empty{display:none}
+.turns{display:flex;justify-content:space-between;gap:20px;border-top:3px solid var(--ink);padding-top:22px;font-weight:900;font-size:20px}.turns button{display:flex;align-items:center;gap:10px}.turns .next{flex-direction:row-reverse}.turns .next .tri{transform:scaleX(-1)}.tri{width:20px;height:20px}.turns button:hover{color:#c2500a}.turns button:hover .tri{fill:#c2500a}
+.skill .grid:hover i:not(.self){border-color:var(--reach);background:var(--reach)}
+#plain{padding:80px 24px;max-width:46em;margin:auto}#plain h2{display:block;margin-top:2em}
+.num{position:absolute!important;right:9px;bottom:6px;font:700 15px/1 var(--num);color:#fff;font-style:normal;background:var(--ink);padding:2px 3px}.num:empty{display:none}
+@media(max-width:759px){.home{top:14px;font-size:14px;line-height:36px;padding:0 24px 0 16px}.seek{top:14px;width:150px}#find{height:36px}
+#file{width:100%;top:46svh;clip-path:polygon(0 26px,100% 0,100% 100%,0 100%);transform:translateY(102%)}#file .in{padding:0 20px 50px}.top{margin:0 -20px;padding:36px 20px 16px;gap:14px}.jobicon{width:44px}.job b{font-size:26px}.job span{display:block;font-size:14px}.cost b{font-size:42px}.mid{gap:8px 24px;padding:20px 0}.reach{min-width:96px}.grid{grid-template-columns:repeat(var(--w),17px);grid-auto-rows:17px}.skill{grid-template-columns:64px 1fr;gap:16px}.use{width:64px;height:64px}.si{inset:12px;width:40px;height:40px}#mini,#mininame{display:none}.turns{padding-top:16px}.ch{font-size:30px}}
+@media(prefers-reduced-motion:reduce){#file,.seek,.use{transition:none}}
+</style>
+<body><canvas id="gl" aria-hidden="true"></canvas><canvas id="fx" aria-hidden="true"></canvas><div id="tall"></div><div id="sky"></div>
+<a class="home" href="../../index.html">所有设定集</a><div class="seek"><input id="find" aria-label="找干员" placeholder="名字" autocomplete="off" spellcheck="false"><div id="list"></div></div>
+<canvas id="mini" aria-hidden="true"></canvas><div id="mininame" aria-hidden="true"></div>
+<main id="file"><div class="in"></div></main>
+<script src="data.js"></script><script>
+if (document.createElement('canvas').getContext('webgl2')) document.write(['glyph', 'icons', 'map', 'scene', 'fight', 'acts', 'plays-1', 'plays-2', 'plays-3', 'page'].map(f => '<script src="' + f + '.js"><\/script>').join(''));
+else { // 没有 WebGL2 的浏览器只看文字
+  const m = document.createElement('main'), add = (t, x) => { const e = document.createElement(t); e.textContent = x; e.style.whiteSpace = 'pre-wrap'; m.append(e); }; m.id = 'plain'; document.querySelectorAll('canvas,.seek,#file,#sky,#tall').forEach(e => e.remove());
+  for (const o of OPS) { add('h2', o.name); for (const k in o.stats) add('p', k + '：' + o.stats[k]); add('p', '攻击范围：' + (o.range ? '\n' + o.range.join('\n') : o.rangeText)); for (const b of o.blocks) { add('h3', b.title); b.body.forEach(x => add('p', x.text ?? x.grid.join('\n'))); } } document.body.append(m);
+}</script></body></html>

@@ -6,6 +6,7 @@ import { GR, DL, placeHoles } from './gore-layout.mjs';
 import * as spells from './网站模板/咒术/pack.mjs';
 import * as cells from './网站模板/收容物/pack.mjs';
 import * as stands from './网站模板/替身/pack.mjs';
+import * as crew from './网站模板/干员/pack.mjs';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const SRC = path.join(ROOT, '序列');
@@ -248,7 +249,15 @@ for (const file of ['index.html', 'ink.js', 'stands.js', 'panels.js', 'book.js',
 for (const file of stands.images) fs.copyFileSync(path.join(TPL, '替身', '图', file), path.join(SITE, '替身', '图', file));
 fs.writeFileSync(path.join(SITE, '替身', 'data.js'), stands.data);
 
+/* ---------- 干员：一张作战地图 ---------- */
+
+fs.mkdirSync(path.join(SITE, '干员', '图'), { recursive: true });
+for (const file of fs.readdirSync(path.join(TPL, '干员')).filter(f => /\.(js|html)$/.test(f))) fs.copyFileSync(path.join(TPL, '干员', file), path.join(SITE, '干员', file));
+for (const file of crew.images) fs.copyFileSync(path.join(TPL, '干员', '图', file), path.join(SITE, '干员', '图', file));
+fs.writeFileSync(path.join(SITE, '干员', 'data.js'), crew.data);
+
 console.log(`已生成 ${paths.length} 条路，${starts.length} 个洞口`);
 console.log(spells.report);
 console.log(cells.report);
 console.log(stands.report);
+console.log(crew.report);
