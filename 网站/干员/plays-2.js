@@ -24,6 +24,7 @@ const SHARED = {
   async charge(D) { D.look(-1, 3, -1.2, 1.2); const n = D.num('部署费用', 8), q = D.head(); await wait(.5); D.card.push = 1; await D.fly(q, () => [q[0], q[1] + .9, q[2]], { part: 'flag', r: .42, d: .5, h: .2 }); for (let i = 0; i < 6; i++) { D.fly([q[0] + (i % 3 - 1) * .8, D.card.y + .1, q[2] + .7], () => [q[0], q[1] + .5, q[2]], { d: .3, h: .3, c: GOLD, r: .07 }); n.v++; ring(D.card.x, D.card.y, D.card.z, .8 + i * .16, '#fff', .3); await wait(.16); } D.floating([q[0], q[1] + .3, q[2]], '+6', GOLD, 1.5); await wait(1); },
 };
 const pour = (D, k, n = 6, c = CYAN, back) => { for (let i = 0; i < n; i++) { const a = chest(k), b = D.head(); wait(i * .07).then(() => D.fly(back ? b : a, back ? a : b, { d: .4, h: .6, c, r: .07 })).catch(() => {}); } };
+const atkOf = name => +OPS.find(o => o.name === name).stats.攻击力;
 Object.assign(ACTS, {
   令皖: {
     async 整备(D) {
@@ -31,7 +32,33 @@ Object.assign(ACTS, {
       const go = async (f, s, who, c) => { const k = D.ally(f, s, who); await wait(.36); pour(D, k, c / 3 | 0, GOLD, true); await n.to(n.v - c, .5); D.pulse(k, [1, .75, .3], .6, .3 + c / 45); D.floating([k.x, k.y + 1.2, k.z], '+' + c * 2 + '%', GOLD, 1 + c / 50); D.boom([k.x, k.y, k.z], 1.2, '#fff', 5); D.near([k.x, k.y, k.z], 1.6).forEach(e => D.raw(e, c * .2 * D.atk * .8, CYAN)); return k; };
       await go(2, 1, '侦视', 15); await wait(.8); await D.pulse(D.card, WHITE, .5); ring(D.card.x, D.card.y, D.card.z, 2); const k = await go(2, 0, '饕', 30); await wait(.7); await rep(3, .5, () => { D.by(k, es[0], 1500); shake = .08; }); await wait(.4);
     },
-    支援投影: SHARED.projection, 机动战术: SHARED.mobile,
+    // 点数一满就投给场上的同一个人：虚影落进身体，攻击涨三成，周围炸一圈，最多三次
+    async 增援(D) {
+      D.look(0, 3, -3, .6); const who = '饕', base = atkOf(who), n = D.num('部署点数', 0), k = D.ally(1, -2, who), big = D.foe(2.05, -2, { hp: 8600, size: 1.35 }); D.foe(1.9, -1.1, { hp: 2300 }); D.foe(.1, -2.9, { hp: 2300 }); let got = 0;
+      const slots = mark(1e9, g => { const [x, y, s] = project(...chest(k)), r = s * .17, path = new Path2D(PART.chev); for (let i = 0; i < 3; i++) { g.save(); g.translate(x + s * .66, y + (1 - i) * r * 1.5); g.scale(r / 40, r / 40); g.lineWidth = 16; g.strokeStyle = 'rgba(14,16,18,.85)'; g.stroke(path); g.fillStyle = i < got ? GOLD : '#7d858b'; g.fill(path); g.restore(); } });
+      const swing = () => D.by(k, big, base * (1 + .3 * got) - 200); await wait(.6);
+      for (let i = 0; i < 3; i++) {
+        n.to(15, 1.1).catch(() => {}); await wait(.3); swing(); await wait(.5); swing(); await wait(.45);
+        const area = D.floor(D.around(1, -2)), v = D.ally(1, -2, who, { still: true, lift: 2.3, glow: .3, tint: [.6, .85, 1] }); D.pulse(D.card, WHITE, .5); pour(D, k, 5, GOLD, true); n.to(0, .5).catch(() => {});
+        await wait(.55, u => { v.alpha = .6 * Math.min(1, u * 3); v.lift = 2.3 * (1 - u * u); }); ghosts.splice(ghosts.indexOf(v), 1); got++;
+        D.pulse(k, [1, .75, .3], .6, .3 + got * .12); D.floating([k.x, k.y + 1.2, k.z], '+30%', GOLD, 1.2); D.boom([k.x, k.y, k.z], 1.4, '#fff', 7); D.near([k.x, k.y, k.z], 1.5).forEach(e => D.raw(e, 15 * .2 * D.atk * .8, CYAN)); await wait(.5); D.drop(area);
+      }
+      await rep(3, .42, () => { if (!big.dead) { swing(); shake = .08; } }); await wait(.5); slots.t = 2e9; await wait(.3);
+    },
+    // 每落地一个人，全场一起涨三成，每个人身边同时炸一圈；技能结束，分到的提升收回
+    async 全线压上(D) {
+      D.look(-1.5, 3, -3, 1); const n = D.num('部署点数', 36), team = [['里兹', 1, -2], ['狂刀', -1, -2]].map(([who, f, s]) => ({ k: D.ally(f, s, who), f, s, who, shared: 0, own: 0 })), self = { k: D.card, f: 0, s: 0 }, es = [[2.1, -1.1], [.1, -2.9], [1.1, .9], [-1.95, -1.4]].map(q => D.foe(...q, { hp: 7400 })); await wait(.6);
+      const all = () => Promise.all(team.map(async (m, i) => { await wait(i * .09); const c = chest(m.k), e = es.filter(e => !e.dead).sort((a, b) => Math.hypot(a.x - c[0], a.z - c[2]) - Math.hypot(b.x - c[0], b.z - c[2]))[0]; if (e) D.by(m.k, e, atkOf(m.who) * (1 + .3 * (m.shared + m.own)) - 200); }));
+      await all(); await wait(.5); ring(D.card.x, D.card.y, D.card.z, 6, '#fff', .9); D.pulse(D.card, WHITE, .6); await wait(.5);
+      const enter = async (who, f, s, cost) => {
+        const k = D.ally(f, s, who), c = { k, f, s, who, shared: 0, own: 1 }; await wait(.36); pour(D, k, 5, GOLD, true); await n.to(0, .5); D.pulse(k, [1, .75, .3], .6); const beside = D.spot(f - .95, s); D.floating(f < 0 ? [beside[0], k.y + .6, beside[2]] : [k.x, k.y + 1.2, k.z], '+30%', GOLD, 1.1); await wait(.25);
+        const old = [...team, self], cells = new Map([...old, c].flatMap(m => D.around(m.f, m.s)).map(q => [q + '', q])), area = D.floor([...cells.values()]);
+        await Promise.all(old.map(m => D.fly(chest(k), chest(m.k), { d: .35, h: .7, c: GOLD, r: .13 }))); team.forEach(m => { m.shared++; D.floating([m.k.x, m.k.y + 1.2, m.k.z], '+30%', GOLD, 1.1); }); old.forEach(m => D.pulse(m.k, [1, .75, .3], .6)); team.push(c);
+        const struck = new Set(); for (const m of [...old, c]) { const q = [m.k.x, m.k.y, m.k.z]; D.boom(q, 1.3, '#fff', 5); D.near(q, 1.5).forEach(e => struck.add(e)); } struck.forEach(e => D.raw(e, (cost + 15) * .2 * D.atk * .8, CYAN)); shake = .2; await wait(.6); D.drop(area);
+      };
+      await enter('饕', 2, 0, 21); await all(); await n.to(34, .8); await enter('吴溢', -1, 0, 19); for (let i = 0; i < 4 && es.some(e => !e.dead); i++) { await all(); await wait(.3); }
+      await wait(.4); team.filter(m => m.shared).forEach(m => { D.floating([m.k.x, m.k.y + 1.2, m.k.z], '-' + m.shared * 30 + '%', '#c9d0d4'); D.pulse(m.k, [.5, .55, .6], .4, .3); }); await wait(1);
+    },
   },
   令诠: {
     async 调度(D) {
